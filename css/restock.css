@@ -1,0 +1,659 @@
+/* ==================================================================
+   INTENSITY · QUÉ REPONER
+   ------------------------------------------------------------------
+   Sustituye al bloque "Alertas de stock". Prefijo de clases: .rs-
+
+   Referencia de lenguaje visual: _ref/solo-pruebas.html
+   · .qb-sale        → fila de lista con sombra dura al pasar el ratón
+   · .qb-eyebrow-ticket / .qb-dia-label → tickets sesgados con sombra
+   · .qb-empty       → estado vacío con ticket + texto en cursiva
+   · saleIn          → entrada escalonada de las filas
+
+   Adaptación a Intensity, igual que en los otros dos módulos:
+   píldoras REDONDEADAS (999px) en vez de rectángulos duros, skew de
+   -11deg y sombra dura negra.
+
+   Regla del componente: la lista responde UNA pregunta —
+   ¿qué hay que reponer y con cuánta prisa? El orden es por urgencia
+   real, no alfabético ni por stock bruto.
+   ================================================================== */
+
+.rs {
+  --rs-ink: #000;
+  --rs-skew: -11deg;
+  --rs-unskew: 11deg;
+  --rs-pill: 999px;
+  --rs-shadow: 3px 3px 0 var(--rs-ink);
+
+  position: relative;
+}
+
+/* ==================================================================
+   CABECERA · RESUMEN ANTES DEL DETALLE
+   ================================================================== */
+
+.rs-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  margin-bottom: 16px;
+}
+
+.rs-head-left {
+  min-width: 0;
+}
+
+.rs-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0 0 7px;
+
+  color: var(--red);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.rs-kicker::before {
+  content: "";
+
+  width: 30px;
+  height: 1px;
+
+  background: var(--red);
+}
+
+.rs-title {
+  margin: 0;
+
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: clamp(1.45rem, 6vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.rs-title em {
+  color: var(--red);
+  font-family: "Fraunces", serif;
+  font-size: 1.04em;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* ------------------------------------------------------------------
+   DINERO PARADO · la cifra que justifica el bloque
+   ------------------------------------------------------------------ */
+
+.rs-frozen {
+  flex-shrink: 0;
+
+  text-align: right;
+}
+
+.rs-frozen-label {
+  margin: 0 0 3px;
+
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+/* Doble impresión: mismo recurso que el número gigante del
+   calendario, en escala de cifra de apoyo. */
+.rs-frozen-numwrap {
+  position: relative;
+
+  display: inline-block;
+}
+
+.rs-frozen-value {
+  position: relative;
+  z-index: 2;
+
+  color: var(--red);
+  font-family: "Anton", sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+.rs-frozen-ghost {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 3px;
+
+  color: var(--rs-ink);
+  font-family: "Anton", sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.005em;
+  line-height: 1;
+
+  user-select: none;
+}
+
+.rs-frozen-sub {
+  margin: 4px 0 0;
+
+  color: var(--text-soft);
+  font-size: 0.63rem;
+  font-weight: 500;
+}
+
+.rs-frozen-sub em {
+  color: var(--cream);
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ==================================================================
+   TIRA DE RECUENTOS · filtros por nivel de urgencia
+   ================================================================== */
+
+.rs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  margin-bottom: 14px;
+}
+
+.rs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 5px 13px;
+
+  background: #0a0908;
+  border: 1.5px solid var(--line);
+  border-radius: var(--rs-pill);
+
+  color: var(--text-soft);
+  font-family: "Anton", sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transform: skewX(var(--rs-skew));
+
+  transition:
+    color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.rs-tab > span {
+  display: inline-block;
+  transform: skewX(var(--rs-unskew));
+}
+
+.rs-tab:hover {
+  color: var(--cream);
+  border-color: #3a3330;
+  transform: skewX(var(--rs-skew)) translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--rs-ink);
+}
+
+.rs-tab.is-on {
+  color: var(--cream);
+  border-color: var(--cream);
+  box-shadow: var(--rs-shadow);
+}
+
+/* El recuento vive dentro del propio ticket. */
+.rs-tab-n {
+  color: var(--cream);
+  font-size: 0.72rem;
+}
+
+.rs-tab.is-on .rs-tab-n {
+  color: var(--cream);
+}
+
+/* Color por nivel, solo en el activo: la tira no debe parecer un
+   semáforo encendido de golpe. */
+.rs-tab.is-on[data-level="gone"] {
+  border-color: var(--red);
+  box-shadow: 3px 3px 0 var(--red);
+}
+
+.rs-tab.is-on[data-level="critical"] {
+  border-color: var(--yellow);
+  box-shadow: 3px 3px 0 var(--yellow);
+}
+
+.rs-tab.is-on[data-level="soon"] {
+  border-color: var(--blue);
+  box-shadow: 3px 3px 0 var(--blue);
+}
+
+.rs-tab:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ==================================================================
+   LISTA
+   Patrón .qb-sale de la referencia, con píldoras redondeadas.
+   ================================================================== */
+
+.rs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rs-row {
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 11px 13px;
+
+  background: rgba(255, 255, 255, 0.025);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+
+  animation: rsRowIn 0.3s var(--ease) both;
+
+  transition:
+    transform 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
+}
+
+.rs-row:hover {
+  border-color: #3a3330;
+  box-shadow: 4px 4px 0 var(--rs-ink);
+  transform: translate(-2px, -2px);
+}
+
+/* Barra de urgencia al filo izquierdo: se lee el nivel de un vistazo
+   antes incluso de leer el texto. */
+.rs-row::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 3px;
+
+  background: var(--rs-level, var(--muted));
+}
+
+.rs-row[data-level="gone"] {
+  --rs-level: var(--red);
+}
+
+.rs-row[data-level="critical"] {
+  --rs-level: var(--yellow);
+}
+
+.rs-row[data-level="soon"] {
+  --rs-level: var(--blue);
+}
+
+.rs-row[data-level="gone"]:hover {
+  border-color: var(--red);
+}
+
+.rs-row[data-level="critical"]:hover {
+  border-color: var(--yellow);
+}
+
+.rs-row[data-level="soon"]:hover {
+  border-color: var(--blue);
+}
+
+@keyframes rsRowIn {
+  from {
+    opacity: 0;
+    transform: translateX(-7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   MINIATURA
+   ------------------------------------------------------------------ */
+
+.rs-thumb {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+
+  background: var(--surface3);
+  border: 1.5px solid var(--rs-ink);
+  border-radius: 9px;
+}
+
+.rs-thumb img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+/* Sin foto: inicial de la prenda en tipografía de display. */
+.rs-thumb-letter {
+  color: var(--muted);
+  font-family: "Anton", sans-serif;
+  font-size: 1rem;
+}
+
+/* Prendas agotadas: la miniatura pierde color, como el producto. */
+.rs-row[data-level="gone"] .rs-thumb img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------
+   CUERPO
+   ------------------------------------------------------------------ */
+
+.rs-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rs-name {
+  overflow: hidden;
+
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: 0.94rem;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 5px;
+}
+
+/* Desglose de tallas: la talla en cero se apaga. */
+.rs-size {
+  color: var(--text-soft);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.rs-size.is-zero {
+  color: #4a4640;
+  text-decoration: line-through;
+}
+
+.rs-sep {
+  color: #3a3630;
+  font-size: 0.63rem;
+}
+
+/* ------------------------------------------------------------------
+   PRONÓSTICO · la aportación real del bloque
+   ------------------------------------------------------------------ */
+
+.rs-nums {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 3px;
+
+  text-align: right;
+}
+
+.rs-days {
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rs-row[data-level="gone"] .rs-days {
+  color: var(--red);
+}
+
+.rs-row[data-level="critical"] .rs-days {
+  color: var(--yellow);
+}
+
+.rs-row[data-level="soon"] .rs-days {
+  color: var(--blue);
+}
+
+.rs-rate {
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Cuando no hay ventas todavía no se inventa un pronóstico. */
+.rs-rate.is-unknown {
+  font-family: "Fraunces", serif;
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------------
+   ACCIÓN
+   ------------------------------------------------------------------ */
+
+.rs-btn {
+  flex-shrink: 0;
+
+  padding: 7px 15px;
+
+  color: var(--rs-ink);
+  background: var(--cream);
+  border: 1.5px solid var(--rs-ink);
+  border-radius: var(--rs-pill);
+  box-shadow: 2px 2px 0 var(--rs-ink);
+
+  font-family: "Anton", sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transform: skewX(var(--rs-skew));
+
+  transition:
+    box-shadow 0.16s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.rs-btn > span {
+  display: inline-block;
+  transform: skewX(var(--rs-unskew));
+}
+
+.rs-btn:hover {
+  box-shadow: 4px 4px 0 var(--red);
+  transform: skewX(var(--rs-skew)) translate(-2px, -2px);
+}
+
+.rs-btn:active {
+  box-shadow: 1px 1px 0 var(--red);
+  transform: skewX(var(--rs-skew)) translate(0, 0);
+}
+
+.rs-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ==================================================================
+   ESTADO VACÍO
+   Patrón .qb-empty de la referencia.
+   ================================================================== */
+
+.rs-empty {
+  padding: 30px 14px;
+
+  text-align: center;
+}
+
+.rs-empty-tag {
+  display: inline-block;
+
+  margin-bottom: 12px;
+  padding: 5px 15px;
+
+  background: var(--surface3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--rs-pill);
+  box-shadow: var(--rs-shadow);
+
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+
+  transform: skewX(var(--rs-skew));
+}
+
+.rs-empty-tag > span {
+  display: inline-block;
+  transform: skewX(var(--rs-unskew));
+}
+
+.rs-empty-text {
+  margin: 0;
+
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rs-empty-text small {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--muted);
+  font-family: "Fraunces", serif;
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* ==================================================================
+   RESPONSIVE
+   ================================================================== */
+
+@media (max-width: 620px) {
+  .rs-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rs-frozen {
+    text-align: left;
+  }
+
+  /* La fila pasa a dos alturas: datos arriba, acción abajo a lo
+     ancho. Con el botón en línea el nombre se comprimía demasiado. */
+  .rs-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .rs-body {
+    flex: 1 1 auto;
+  }
+
+  .rs-nums {
+    align-items: flex-end;
+  }
+
+  .rs-btn {
+    flex: 1 0 100%;
+
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .rs-name {
+    font-size: 0.86rem;
+  }
+
+  .rs-thumb {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ==================================================================
+   ACCESIBILIDAD DE MOVIMIENTO
+   ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-row {
+    animation: none;
+  }
+
+  .rs-row,
+  .rs-btn,
+  .rs-tab {
+    transition-duration: 0.01ms !important;
+  }
+
+  .rs-row:hover,
+  .rs-btn:hover {
+    transform: none;
+  }
+
+  .rs-tab:hover {
+    transform: skewX(var(--rs-skew));
+  }
+}

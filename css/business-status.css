@@ -1,0 +1,958 @@
+/* ==================================================================
+   INTENSITY · ESTADO DEL NEGOCIO
+   ------------------------------------------------------------------
+   Bento de 6 tarjetas con artwork conceptual por tarjeta.
+   Prefijo único de clases: .bs-  (business status)
+
+   Depende de los tokens :root del panel y de las tipografías
+   Anton / Fraunces / Inter, igual que el calendario de ventas.
+
+   Reglas del componente:
+   · El texto SIEMPRE vive a la izquierda; el artwork SIEMPRE entra
+     por la derecha. Esa constante es lo que hace que las seis se
+     lean como colección y no como seis imágenes sueltas.
+   · Cada tarjeta se ve correcta SIN su imagen. El artwork es capa
+     de ambiente, nunca soporte de la información.
+   · Sobre el artwork va un degradado del color de superficie que
+     garantiza contraste de texto sin importar la imagen.
+
+   PENDIENTE DE OPTIMIZACIÓN (requiere herramienta de imagen):
+   los seis PNG suman ~11.5 MB y se muestran a 100–340 px de ancho.
+   Conviene exportarlos a WebP con transparencia, con el lado mayor
+   a 900 px y calidad ~82 (objetivo: <180 KB cada uno). Al sustituir
+   los archivos NO hay que tocar este CSS: el encaje está calculado
+   con fracciones del contenido opaco, no con píxeles del lienzo, así
+   que se mantiene siempre que se conserve la misma composición y el
+   mismo recorte del PNG original.
+   ================================================================== */
+
+.bs {
+  /* Tokens locales del componente. */
+  --bs-ink: #000;
+  --bs-skew: -11deg;
+  --bs-unskew: 11deg;
+  --bs-radius: 18px;
+  --bs-pill-radius: 999px;
+  --bs-shadow-hard: 3px 3px 0 var(--bs-ink);
+
+  /* Opacidad del artwork en reposo y al interactuar.
+     Cada tarjeta la afina: los renders no tienen la misma densidad
+     ni la misma exposición, así que una cifra única los desnivela. */
+  --bs-art-rest: 0.34;
+  --bs-art-hover: 0.52;
+
+  display: grid;
+  grid-template-columns: 1.62fr 1fr 1fr;
+  gap: 12px;
+}
+
+/* ==================================================================
+   ENCABEZADO DE LA SECCIÓN
+   Sigue el patrón de _ref/solo-pruebas.html (.standalone-heading):
+   kicker pequeño en color + título grande con tracking negativo y
+   una palabra de acento. Se traduce al alfabeto de Intensity: Anton
+   para el bloque y Fraunces cursiva para el acento, igual que en
+   "Metas activas" y en el calendario.
+   ================================================================== */
+
+.bs-head {
+  margin-bottom: 16px;
+}
+
+.bs-head-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 7px;
+
+  color: var(--red);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Filete corto: mismo gesto que el .kicker global del panel, para
+   que la sección no se sienta ajena al resto de la pestaña. */
+.bs-head-kicker::before {
+  content: "";
+
+  width: 30px;
+  height: 1px;
+
+  background: var(--red);
+}
+
+.bs-head-title {
+  margin: 0;
+
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: clamp(1.45rem, 6vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* La palabra de acento rompe la caja: minúscula, cursiva y en rojo.
+   Es el contraste tipográfico extremo del que vive el componente. */
+.bs-head-title em {
+  color: var(--red);
+  font-family: "Fraunces", serif;
+  font-size: 1.04em;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* ==================================================================
+   TARJETA BASE
+   ================================================================== */
+
+.bs-card {
+  /* Encaje del artwork: cada tarjeta afina estos valores. */
+  --bs-art-h: 112%;
+  --bs-art-right: -8%;
+  --bs-art-top: auto;
+  --bs-art-bottom: -10%;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+
+  min-height: 132px;
+  padding: 17px 18px 16px;
+
+  background: var(--surface2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--bs-radius);
+
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+.bs-card:hover {
+  border-color: #3a3330;
+  box-shadow: var(--bs-shadow-hard);
+  transform: translate(-2px, -2px);
+}
+
+/* ------------------------------------------------------------------
+   CAPA DE ARTWORK
+   ------------------------------------------------------------------ */
+
+.bs-art {
+  /* Filtro de unificación: los renders llegan con exposiciones y
+     temperaturas distintas. Este ajuste los alinea a una misma
+     densidad para que se lean como una colección. */
+  --bs-art-filter: saturate(0.82) brightness(1.04) contrast(1.06);
+
+  position: absolute;
+  z-index: 0;
+  right: var(--bs-art-right);
+  top: var(--bs-art-top);
+  bottom: var(--bs-art-bottom);
+
+  height: var(--bs-art-h);
+  width: auto;
+  max-width: none;
+
+  pointer-events: none;
+  user-select: none;
+
+  object-fit: contain;
+  object-position: center right;
+
+  opacity: var(--bs-art-rest);
+  filter: var(--bs-art-filter);
+
+  /* Se disuelve hacia la izquierda en lugar de cortarse en seco. */
+  mask-image: linear-gradient(
+    100deg,
+    transparent 4%,
+    rgba(0, 0, 0, 0.45) 26%,
+    #000 56%
+  );
+
+  transition:
+    opacity 0.28s var(--ease),
+    transform 0.35s var(--ease);
+}
+
+.bs-card:hover .bs-art {
+  opacity: var(--bs-art-hover);
+
+  /* Parallax mínimo: profundidad sin coste de JS. */
+  transform: translate(-7px, -4px) scale(1.035);
+}
+
+/* Degradado de legibilidad: nace del color de la tarjeta y muere
+   antes del artwork. Es lo que sostiene el contraste del texto. */
+.bs-card::before {
+  content: "";
+
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    92deg,
+    var(--surface2) 0%,
+    var(--surface2) 26%,
+    rgba(31, 31, 31, 0.88) 46%,
+    rgba(31, 31, 31, 0.34) 68%,
+    transparent 86%
+  );
+}
+
+/* El artwork queda EXCLUIDO a propósito: tiene la misma especificidad
+   que `.bs-art` (una clase cada uno) y al ir después le ganaba el
+   `position:relative`, metiendo la imagen en el flujo como ítem flex.
+   En las tarjetas en columna solo desordenaba el encaje; en la ancha,
+   que es `flex-direction:row`, empujaba el botón fuera de la tarjeta. */
+.bs-card > :not(.bs-art) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==================================================================
+   CONTENIDO DE LA TARJETA
+   ================================================================== */
+
+.bs-label {
+  align-self: flex-start;
+
+  padding: 4px 12px;
+
+  color: var(--cream);
+  background: #0a0908;
+  border: 1.5px solid var(--line);
+  border-radius: var(--bs-pill-radius);
+
+  font-family: "Anton", sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  transform: skewX(var(--bs-skew));
+
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.bs-label > span {
+  display: inline-block;
+  transform: skewX(var(--bs-unskew));
+}
+
+.bs-card:hover .bs-label {
+  border-color: var(--red);
+  box-shadow: 2px 2px 0 var(--red);
+  transform: skewX(var(--bs-skew)) translate(-1px, -1px);
+}
+
+.bs-value {
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: 1.85rem;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+/* Subir el tono: en gris --muted el texto secundario no llegaba a
+   contraste legible sobre --surface2. */
+.bs-sub {
+  color: var(--text-soft);
+  font-size: 0.69rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Acento editorial en cursiva, igual que en el calendario. */
+.bs-sub em {
+  color: var(--cream);
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Variantes de color del valor. */
+.bs-card.is-green .bs-value {
+  color: var(--green);
+}
+
+.bs-card.is-yellow .bs-value {
+  color: var(--yellow);
+}
+
+.bs-card.is-red .bs-value {
+  color: var(--red);
+}
+
+/* ==================================================================
+   TARJETA HÉROE · GANANCIA TOTAL
+   Ocupa la primera columna y las dos primeras filas.
+   ================================================================== */
+
+/* PNG vertical (1024×1536) con contenido a x 16→93% y a y 24.7→79.3%:
+   solo el 54.6% del alto del lienzo es contenido. Se ancla a ras del
+   filo, que es donde entra entero, y se escala contra el contenido:
+   132% × 0.546 = 72% del alto de la tarjeta. */
+.bs-hero {
+  --bs-art-h: 132%;
+  --bs-art-right: 1%;
+  --bs-art-top: -20%;
+  --bs-art-bottom: auto;
+
+  /* Es la pieza principal: se le concede algo más de presencia. */
+  --bs-art-rest: 0.44;
+  --bs-art-hover: 0.62;
+
+  grid-column: 1;
+  grid-row: 1 / span 2;
+
+  justify-content: flex-end;
+  gap: 11px;
+
+  padding: 22px 22px 21px;
+
+  background:
+    radial-gradient(
+      ellipse at 8% -12%,
+      rgba(224, 35, 21, 0.16),
+      transparent 58%
+    ),
+    var(--surface2);
+}
+
+/* El degradado de la héroe cubre más, porque el número es enorme. */
+.bs-hero::before {
+  background: linear-gradient(
+    94deg,
+    var(--surface2) 0%,
+    var(--surface2) 30%,
+    rgba(31, 31, 31, 0.9) 52%,
+    rgba(31, 31, 31, 0.4) 74%,
+    transparent 90%
+  );
+}
+
+.bs-hero-eyebrow {
+  align-self: flex-start;
+
+  margin-bottom: -2px;
+  padding: 4px 13px;
+
+  color: var(--cream);
+  background: var(--red);
+  border: 1.5px solid var(--bs-ink);
+  border-radius: var(--bs-pill-radius);
+  box-shadow: var(--bs-shadow-hard);
+
+  font-family: "Anton", sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+
+  transform: skewX(var(--bs-skew));
+}
+
+.bs-hero-eyebrow > span {
+  display: inline-block;
+  transform: skewX(var(--bs-unskew));
+}
+
+/* Número gigante a doble impresión, como en el calendario. */
+
+.bs-hero-numwrap {
+  position: relative;
+
+  display: inline-block;
+  align-self: flex-start;
+
+  margin: 2px 0 4px 2px;
+
+  transform: rotate(-1.5deg);
+}
+
+.bs-hero-value,
+.bs-hero-ghost {
+  display: block;
+
+  font-family: "Anton", sans-serif;
+  font-size: 3.3rem;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+  white-space: nowrap;
+}
+
+.bs-hero-value {
+  position: relative;
+  z-index: 2;
+
+  color: var(--green);
+}
+
+.bs-hero-ghost {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 4px;
+
+  color: var(--bs-ink);
+}
+
+.bs-hero:hover .bs-hero-numwrap {
+  transform: rotate(-1.5deg) translate(-2px, -2px);
+}
+
+/* Tira de datos secundarios de la héroe. */
+
+.bs-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  margin-top: 2px;
+}
+
+.bs-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+
+  padding: 5px 12px;
+
+  background: rgba(255, 255, 255, 0.03);
+  border: 1.5px solid var(--line);
+  border-radius: var(--bs-pill-radius);
+
+  transform: skewX(var(--bs-skew));
+}
+
+.bs-chip > span {
+  display: inline-block;
+  transform: skewX(var(--bs-unskew));
+}
+
+.bs-chip-value {
+  color: var(--cream);
+  font-family: "Anton", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}
+
+.bs-chip-label {
+  color: var(--text-soft);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bs-chip.is-negative .bs-chip-value {
+  color: var(--red);
+}
+
+.bs-chip.is-positive .bs-chip-value {
+  color: var(--green);
+}
+
+/* ==================================================================
+   COLOCACIÓN EN LA MALLA + ENCAJE DE CADA ARTWORK
+   Los valores salen de la composición real de cada imagen.
+   ================================================================== */
+
+/* Medido: el contenido opaco llega a x=99.5% y a y=99.5%, es decir
+   toca dos bordes del PNG. No puede sangrar ni por la derecha ni por
+   abajo o se corta la prenda: se queda íntegro dentro de la tarjeta.
+   Contenido = 90.5% del alto del lienzo, luego 77% × 0.905 ≈ 70%. */
+.bs-active {
+  --bs-art-h: 77%;
+  --bs-art-right: 2%;
+  --bs-art-top: 8%;
+  --bs-art-bottom: auto;
+  --bs-art-rest: 0.42;
+  --bs-art-hover: 0.6;
+
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Los retazos son el asset más oscuro y de menor contraste de los
+   seis: necesitan más presencia y un empuje de brillo para no
+   desaparecer contra la superficie. Contenido a x 8→89.5% y a y
+   19→81.5%, o sea con aire propio: admite sangrado leve.
+   112% × 0.625 = 70% del alto de la tarjeta. */
+.bs-margin {
+  --bs-art-h: 112%;
+  --bs-art-right: -2%;
+  --bs-art-top: -9%;
+  --bs-art-bottom: auto;
+  --bs-art-rest: 0.5;
+  --bs-art-hover: 0.68;
+  --bs-art-filter: saturate(0.86) brightness(1.26) contrast(1.12);
+
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Las cajas kraft son el asset más claro y cálido: se bajan de tono
+   y de tamaño para que no destaquen por encima del resto.
+   91% × 0.75 = 68% del alto de la tarjeta. */
+.bs-inventory {
+  --bs-art-h: 91%;
+  --bs-art-right: 0%;
+  --bs-art-top: 4%;
+  --bs-art-bottom: auto;
+  --bs-art-rest: 0.3;
+  --bs-art-hover: 0.46;
+  --bs-art-filter: saturate(0.66) brightness(0.96) contrast(1.04);
+
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Medido: contenido de x 6% a 99.5%. La prenda amarilla toca el
+   borde derecho del PNG, así que este artwork NO puede sangrar por
+   la derecha — era la causa del corte. Además solo el 54% del alto
+   del lienzo es contenido, así que hay que escalarlo más que el resto
+   para que no se lea pequeño: 130% × 0.54 = 70%. */
+.bs-lowstock {
+  --bs-art-h: 130%;
+  --bs-art-right: 2%;
+  --bs-art-top: -17%;
+  --bs-art-bottom: auto;
+  --bs-art-rest: 0.46;
+  --bs-art-hover: 0.64;
+
+  grid-column: 3;
+  grid-row: 2;
+}
+
+/* ------------------------------------------------------------------
+   TARJETA ANCHA · PEDIDOS POR CERRAR
+   ------------------------------------------------------------------ */
+
+/* Medido: PNG de proporción 1.5 (1536×1024) cuyo contenido opaco solo
+   ocupa el 42.1% de la altura del lienzo (y de 34.6% a 76.7%). Es un
+   racimo horizontal de sobres con mucho vacío encima. Por eso el alto
+   no se calcula contra el lienzo sino contra el contenido:
+     alto de imagen = alto de contenido deseado / 0.421
+   Los sobres deben medir ~74% del alto de la tarjeta, no el 100%: sin
+   ese aire arriba y abajo se leen recortados aunque estén completos.
+     0.421 × 176% ≈ 74%
+   Y para centrar ese contenido dentro de la tarjeta:
+     top = 50% − (0.5565 × 176%) ≈ −49% */
+.bs-orders {
+  --bs-art-h: 176%;
+  --bs-art-top: -49%;
+  --bs-art-bottom: auto;
+
+  /* Hueco en píxeles, no en porcentaje: lo que hay que despejar es el
+     botón, que mide 108px y vive a 16px del filo. Un % se recalcularía
+     con el ancho de la tarjeta y el racimo acabaría encimándose. */
+  --bs-art-right: 135px;
+
+  /* El papel kraft es cálido y claro: sin corregirlo salta por encima
+     de los otros cinco renders. Mismo tratamiento que las cajas. */
+  --bs-art-filter: saturate(0.62) brightness(0.92) contrast(1.05);
+  --bs-art-rest: 0.3;
+  --bs-art-hover: 0.46;
+
+  grid-column: 1 / -1;
+  grid-row: 3;
+
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+
+  min-height: 104px;
+}
+
+/* La imagen queda mucho más ancha que alta, así que el difuminado
+   diagonal del componente base se comería los sobres. Aquí basta con
+   deshacer el canto izquierdo, que ya viene vacío en el propio PNG. */
+.bs-orders .bs-art {
+  mask-image: linear-gradient(
+    96deg,
+    transparent 6%,
+    rgba(0, 0, 0, 0.45) 16%,
+    #000 26%
+  );
+}
+
+/* En la tarjeta ancha el artwork ocupa solo el tercio derecho,
+   así que el degradado tiene que morir mucho más tarde. */
+.bs-orders::before {
+  background: linear-gradient(
+    92deg,
+    var(--surface2) 0%,
+    var(--surface2) 44%,
+    rgba(31, 31, 31, 0.86) 60%,
+    rgba(31, 31, 31, 0.3) 78%,
+    transparent 92%
+  );
+}
+
+.bs-orders-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.bs-orders .bs-value {
+  font-size: 2.1rem;
+}
+
+.bs-orders-action {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Botón de la tarjeta ancha: píldora redondeada inclinada. */
+.bs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 17px;
+
+  color: var(--bs-ink);
+  background: var(--cream);
+  border: 1.5px solid var(--bs-ink);
+  border-radius: var(--bs-pill-radius);
+  box-shadow: var(--bs-shadow-hard);
+
+  font-family: "Anton", sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  transform: skewX(var(--bs-skew));
+
+  transition:
+    box-shadow 0.16s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.bs-btn > span {
+  display: inline-block;
+  transform: skewX(var(--bs-unskew));
+}
+
+.bs-btn:hover {
+  box-shadow: 5px 5px 0 var(--red);
+  transform: skewX(var(--bs-skew)) translate(-2px, -2px);
+}
+
+.bs-btn:active {
+  box-shadow: 1px 1px 0 var(--red);
+  transform: skewX(var(--bs-skew)) translate(0, 0);
+}
+
+.bs-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ==================================================================
+   ESTADO SIN DATOS
+   ================================================================== */
+
+.bs-card.is-empty .bs-value {
+  color: var(--dim);
+}
+
+.bs-card.is-empty .bs-art {
+  opacity: 0.16;
+}
+
+.bs-card.is-empty:hover .bs-art {
+  opacity: 0.3;
+}
+
+/* ==================================================================
+   MICRO-MOVIMIENTO
+   Deriva heredada del calendario, con retardos negativos distintos
+   para que ninguna tarjeta lata al mismo tiempo que otra.
+   ================================================================== */
+
+@keyframes bsFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.bs-hero .bs-art {
+  animation: bsFloat 9.5s -1.2s ease-in-out infinite;
+}
+
+.bs-active .bs-art {
+  animation: bsFloat 8.2s -3.4s ease-in-out infinite;
+}
+
+.bs-margin .bs-art {
+  animation: bsFloat 10.4s -0.6s ease-in-out infinite;
+}
+
+.bs-inventory .bs-art {
+  animation: bsFloat 8.9s -5.1s ease-in-out infinite;
+}
+
+.bs-lowstock .bs-art {
+  animation: bsFloat 11.2s -2.3s ease-in-out infinite;
+}
+
+.bs-orders .bs-art {
+  animation: bsFloat 9.8s -4.7s ease-in-out infinite;
+}
+
+/* Al interactuar el movimiento cede: manda el parallax del hover. */
+.bs-card:hover .bs-art {
+  animation-play-state: paused;
+}
+
+/* ==================================================================
+   RESPONSIVE
+   ================================================================== */
+
+@media (max-width: 900px) {
+  .bs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bs-hero {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .bs-active {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .bs-margin {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .bs-inventory {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .bs-lowstock {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .bs-orders {
+    grid-row: 4;
+  }
+}
+
+@media (max-width: 620px) {
+  .bs {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-hero,
+  .bs-active,
+  .bs-margin,
+  .bs-inventory,
+  .bs-lowstock,
+  .bs-orders {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* --------------------------------------------------------------
+     En una sola columna la tarjeta deja de ser casi cuadrada y pasa
+     a ser ancha y baja (~345×132). Con el layout vertical el texto
+     se apelotona a la izquierda, el artwork queda pequeño arriba a
+     la derecha y en medio se abre un hueco muerto.
+
+     La corrección es cambiar el eje: el texto se agrupa a la
+     izquierda y el artwork ocupa TODA la altura por la derecha. Es
+     la misma constante del componente (texto izquierda / imagen
+     derecha), solo que aquí sostiene la composición en vez de
+     decorarla.
+     -------------------------------------------------------------- */
+  .bs-card {
+    justify-content: center;
+
+    min-height: 96px;
+    padding: 15px 17px;
+
+    /* Se reserva la banda derecha para la imagen: sin esto el número
+       largo ("$26,889") se mete debajo del artwork. */
+    padding-right: 40%;
+  }
+
+  /* El artwork pasa a ser una banda completa de altura, anclada al
+     filo derecho. Alto calculado contra el contenido opaco de cada
+     PNG, igual que en escritorio. */
+  .bs-card {
+    --bs-art-h: 128%;
+    --bs-art-top: 50%;
+    --bs-art-bottom: auto;
+    --bs-art-right: 0%;
+
+    /* Sostiene la composición: sube respecto al 0.26 anterior, que
+       lo dejaba en un gris indeciso. */
+    --bs-art-rest: 0.4;
+    --bs-art-hover: 0.52;
+  }
+
+  .bs-card .bs-art {
+    /* El centrado por transform evita recalcular el `top` de cada
+       tarjeta: la imagen se centra sola sea cual sea su proporción. */
+    translate: 0 -50%;
+  }
+
+  /* En vertical el difuminado diagonal cortaba el objeto. Aquí se
+     disuelve en horizontal, hacia el texto. */
+  .bs-card .bs-art {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.5) 22%,
+      #000 46%
+    );
+  }
+
+  /* Proporciones reales de cada PNG (fracción opaca del lienzo),
+     para que las seis se lean al mismo tamaño en la banda. */
+  .bs-hero {
+    --bs-art-h: 150%;
+  }
+
+  .bs-active {
+    --bs-art-h: 104%;
+  }
+
+  .bs-margin {
+    --bs-art-h: 132%;
+  }
+
+  .bs-inventory {
+    --bs-art-h: 112%;
+  }
+
+  .bs-lowstock {
+    --bs-art-h: 152%;
+  }
+
+  .bs-hero {
+    padding: 18px 40% 18px 17px;
+  }
+
+  .bs-hero-value,
+  .bs-hero-ghost {
+    font-size: 2.9rem;
+  }
+
+  /* Los chips no caben en fila junto al artwork: se dejan fluir. */
+  .bs-hero-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bs-orders {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    /* Única tarjeta con acción: el botón necesita el ancho completo,
+       así que aquí el artwork sí vuelve a ser fondo discreto. */
+    padding-right: 17px;
+
+    --bs-art-h: 150%;
+    --bs-art-top: 50%;
+    --bs-art-right: -6%;
+    --bs-art-rest: 0.3;
+    --bs-art-hover: 0.44;
+  }
+
+  .bs-orders-action {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  /* En pantallas estrechas la banda del artwork se cede al texto:
+     manda la información. */
+  .bs-card {
+    padding-right: 34%;
+
+    --bs-art-rest: 0.32;
+  }
+
+  .bs-hero {
+    padding-right: 34%;
+  }
+
+  .bs-value {
+    font-size: 1.62rem;
+  }
+
+  .bs-hero-value,
+  .bs-hero-ghost {
+    font-size: 2.4rem;
+  }
+
+  .bs-hero-meta {
+    gap: 6px;
+  }
+
+  .bs-orders {
+    padding-right: 16px;
+  }
+}
+
+/* ==================================================================
+   ACCESIBILIDAD DE MOVIMIENTO
+   ================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-art {
+    animation: none !important;
+  }
+
+  .bs-card:hover .bs-art {
+    transform: none;
+  }
+
+  .bs-card,
+  .bs-art,
+  .bs-label,
+  .bs-btn {
+    transition-duration: 0.01ms !important;
+  }
+}
