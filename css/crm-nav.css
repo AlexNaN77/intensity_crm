@@ -1,0 +1,172 @@
+/* INTENSITY / FIELD INDEX. Editorial section tickets, not a pill switcher.
+ * Existing tab controls, IDs and behaviour remain the same. All artwork is CSS.
+ */
+#crm-navigation {
+  --cn-ease: cubic-bezier(.22, 1, .36, 1);
+  position: sticky;
+  top: calc(var(--crm-header-height, 128px) - 1px);
+  z-index: 99;
+  padding: 7px max(24px, calc((100vw - 1180px) / 2)) 8px;
+  background: #0c0c0c;
+  border-bottom: 1px solid #28251f;
+}
+#crm-navigation .cn-track {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  padding: 5px 1px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #6f4a34 #151311;
+}
+#crm-navigation .cn-track::-webkit-scrollbar { height: 3px; }
+#crm-navigation .cn-track::-webkit-scrollbar-track { background: #151311; }
+#crm-navigation .cn-track::-webkit-scrollbar-thumb { background: #6f4a34; border-radius: 0; }
+#crm-navigation .tab-btn {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 20px 27px;
+  align-items: center;
+  align-content: center;
+  column-gap: 8px;
+  row-gap: 4px;
+  flex: 1 0 auto;
+  min-width: 125px;
+  min-height: 78px;
+  padding: 10px 15px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #aaa69d;
+  text-align: left;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms ease;
+}
+/* The paper is a separate layer: text and focus rings are never clipped. */
+#crm-navigation .tab-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #191816;
+  border-top: 1px solid #39342d;
+  border-bottom: 1px solid #2b2721;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transform-origin: 40% 80%;
+  transition: background-color 220ms ease, transform 420ms var(--cn-ease), border-color 220ms ease;
+}
+/* Printer's registration marks: a detail, never another UI control. */
+#crm-navigation .tab-btn::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  bottom: 6px;
+  width: 29px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
+  color: #5d5345;
+  opacity: .55;
+  transform-origin: left;
+  transform: scaleX(.55);
+  transition: color 220ms ease, opacity 220ms ease, transform 420ms var(--cn-ease);
+}
+#crm-navigation .cn-index {
+  grid-area: 1 / 1;
+  align-self: start;
+  font: italic 19px/.95 'Instrument Serif', 'Fraunces', serif;
+  letter-spacing: -.045em;
+  color: #a19887;
+  transition: color 220ms ease;
+}
+#crm-navigation .cn-index span { margin-left: 5px; color: #5c554a; font-size: 13px; }
+#crm-navigation .cn-icon {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: #8e8678;
+  transition: color 220ms ease, transform 420ms var(--cn-ease);
+}
+#crm-navigation .cn-label {
+  grid-area: 2 / 1;
+  position: relative;
+  font: 400 22px/1 'Anton', sans-serif;
+  letter-spacing: .005em;
+  text-transform: uppercase;
+  transition: transform 420ms var(--cn-ease);
+}
+#crm-navigation .count-pill {
+  grid-area: 2 / 2;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  min-height: 19px;
+  padding: 3px 5px;
+  border: 1px solid #4d4538;
+  border-radius: 2px;
+  background: transparent;
+  color: #c8bca7;
+  font: 500 10px/1 'Space Grotesk', 'Inter', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  transform: rotate(-5deg);
+}
+#crm-navigation .tab-btn.active { color: #211b14; }
+#crm-navigation .tab-btn.active::before {
+  background-color: var(--cream, #eee6d8);
+  background-image: linear-gradient(135deg, transparent 48%, #c5b89e 49%, #c5b89e 52%, transparent 53%);
+  background-size: 10px 10px;
+  background-position: right top;
+  background-repeat: no-repeat;
+  border-color: #f6ecd8;
+  transform: rotate(-1deg) translateY(-1px);
+}
+#crm-navigation .tab-btn.active .cn-index,
+#crm-navigation .tab-btn.active .cn-icon { color: var(--red, #e02315); }
+#crm-navigation .tab-btn.active .cn-index span { color: #a89579; }
+#crm-navigation .tab-btn.active::after { color: var(--red, #e02315); opacity: 1; transform: scaleX(1); }
+#crm-navigation .tab-btn.active .count-pill {
+  color: #fff4e0;
+  background: var(--red, #e02315);
+  border-color: var(--red, #e02315);
+  box-shadow: 2px 2px 0 #211b14;
+}
+#crm-navigation .tab-btn:focus-visible { outline: 2px solid var(--red, #e02315); outline-offset: -3px; }
+#crm-navigation .tab-btn:active::before { transform: translateY(1px) rotate(0); }
+@media (hover: hover) and (pointer: fine) {
+  #crm-navigation .tab-btn:not(.active):hover { color: #f1ede4; }
+  #crm-navigation .tab-btn:not(.active):hover::before { background-color: #26221c; border-top-color: #9d8461; transform: translateY(-1px); }
+  #crm-navigation .tab-btn:hover .cn-icon { transform: translateY(-1px) rotate(-6deg); }
+  #crm-navigation .tab-btn:hover .cn-label { transform: translateX(2px); }
+  #crm-navigation .tab-btn:hover::after { color: var(--red, #e02315); opacity: 1; transform: scaleX(1); }
+}
+@media (max-width: 1060px) {
+  #crm-navigation { padding-inline: 20px; }
+  #crm-navigation .tab-btn { min-width: 119px; padding-inline: 12px; column-gap: 6px; }
+  #crm-navigation .cn-label { font-size: 20px; }
+  #crm-navigation .tab-btn::after { left: 12px; }
+}
+@media (max-width: 760px) {
+  #crm-navigation { padding: 5px 0 6px 14px; }
+  #crm-navigation .cn-track { gap: 7px; padding-right: 14px; scroll-snap-type: x proximity; }
+  #crm-navigation .tab-btn { flex: 0 0 auto; min-width: 128px; min-height: 74px; padding: 8px 12px 11px; scroll-snap-align: start; }
+  #crm-navigation .cn-label { font-size: 21px; }
+  #crm-navigation .tab-btn[data-tab='inventario'],
+  #crm-navigation .tab-btn[data-tab='contactos'] { min-width: 138px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #crm-navigation *, #crm-navigation *::before, #crm-navigation *::after { transition: none !important; animation: none !important; }
+  #crm-navigation .cn-track { scroll-behavior: auto; }
+}

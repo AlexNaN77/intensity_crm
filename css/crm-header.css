@@ -1,0 +1,100 @@
+/* INTENSITY · LOCAL STATION. Styles scoped to the masthead. */
+:root{--crm-header-height:128px}
+#crm-header.header{padding:15px max(24px,calc((100vw - 1180px)/2));min-height:128px;gap:28px;background:rgba(12,12,12,.96);border-bottom:1px solid #302b25;isolation:isolate}
+#crm-header::after{content:"";position:absolute;left:max(24px,calc((100vw - 1180px)/2));bottom:-1px;width:40px;height:2px;background:var(--red)}
+/* Overlap the ceil-rounded sticky offset by 1px: no fractional seam. */
+#crm-header + .tabs-nav{top:calc(var(--crm-header-height) - 1px)}
+.ih-identity{display:flex;align-items:center;gap:23px;min-width:0}
+.ih-home{display:flex;align-items:center;padding:5px 0;flex:0 0 auto;border-radius:5px}
+.ih-home:focus-visible{outline:2px solid var(--cream);outline-offset:5px}
+.ih-logo{width:148px;height:64px;overflow:hidden;display:block}
+.ih-wordmark{position:relative;padding-left:24px;border-left:1px solid #38322b}
+.ih-name-row{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ih-name{font-family:'Anton',sans-serif;font-size:clamp(21px,2.4vw,31px);line-height:1;letter-spacing:.035em;color:var(--cream);animation:ih-name-idle 10s cubic-bezier(.45,0,.25,1) infinite}
+.ih-crm{position:relative;display:inline-flex;font-family:'Instrument Serif','Fraunces',serif;font-style:italic;font-size:51px;font-weight:400;line-height:.96;letter-spacing:-.065em;color:var(--cream)}
+.ih-crm::after{content:"";position:absolute;left:4px;right:0;bottom:-7px;height:3px;background:var(--red);transform:rotate(-5deg);transform-origin:left center;animation:ih-signature-stroke 10s cubic-bezier(.45,0,.25,1) infinite}
+/* One quiet breath shared by both wordmarks. No bounce or overshoot. */
+.ih-crm-letter{display:inline-block;transform-origin:50% 85%;animation:ih-letter-idle 10s cubic-bezier(.45,0,.25,1) infinite}
+.ih-crm-letter:nth-child(2){animation-delay:90ms}
+.ih-crm-letter:nth-child(3){animation-delay:180ms}
+@keyframes ih-name-idle{0%,60%,92%,100%{transform:translateY(0);opacity:1}76%{transform:translateY(-.65px);opacity:.94}}
+@keyframes ih-letter-idle{0%,60%,92%,100%{transform:translateY(0) rotate(0)}76%{transform:translateY(-1.1px) rotate(-.5deg)}}
+@keyframes ih-signature-stroke{0%,60%,92%,100%{transform:rotate(-5deg) scaleX(1);opacity:1}76%{transform:rotate(-4.5deg) scaleX(.97);opacity:.85}}
+/* A single acknowledgement on a confirmed product save; child idles continue. */
+#crm-header[data-feedback="saved"] .ih-name-row{animation:ih-save-ack 1150ms cubic-bezier(.22,1,.36,1) both}
+#crm-header[data-feedback="saved"] .ih-crm::after{animation:ih-save-stroke 1150ms cubic-bezier(.22,1,.36,1) both}
+@keyframes ih-save-ack{0%,100%{transform:translateY(0);filter:brightness(1)}30%{transform:translateY(-1.5px);filter:brightness(1.14)}}
+@keyframes ih-save-stroke{0%,100%{transform:rotate(-5deg) scaleX(1);opacity:1}35%{transform:rotate(-4deg) scaleX(1.08);opacity:.7}}
+.ih-kicker{margin:13px 0 0;font:500 8px 'Inter',sans-serif;letter-spacing:.21em;text-transform:uppercase;color:#a8a39a}
+.ih-kicker span{color:var(--red);margin-right:7px}
+.ih-station{display:flex;align-items:stretch;gap:9px;flex-shrink:0}
+.ih-clock-card{background:var(--cream);color:#161412;border:1px solid #f1ede4;border-radius:11px;padding:9px 14px 8px;min-width:221px;display:flex;flex-direction:column;justify-content:space-between}
+.ih-clock-top{display:flex;justify-content:space-between;align-items:center;gap:18px;font:500 8px/1.1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ih-local-dot{display:inline-block;width:5px;height:5px;background:var(--red);border-radius:50%;margin-right:5px;vertical-align:1px}
+.ih-clock-format{color:#7b7265;letter-spacing:.06em}
+.ih-time{display:flex;align-items:baseline;gap:5px;margin:3px 0 4px;font-family:'Space Grotesk','Inter',sans-serif;font-size:43px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.055em;line-height:1;white-space:nowrap}
+.ih-colon{color:#9a8c78;margin:0 -3px}
+.ih-seconds{margin-left:4px;font-size:16px;letter-spacing:-.025em;color:var(--red)}
+.ih-seconds::before{content:":";margin-right:2px}
+.ih-date{font:500 9px/1.4 'Inter',sans-serif;letter-spacing:.01em;white-space:nowrap}
+.ih-day-window{width:150px;margin:0;border:1px solid #4b443a;border-radius:7px;background:#161412;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.ih-window-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;font:8px/1 monospace;text-transform:uppercase;letter-spacing:.07em;color:#b9b0a0;background:#24201c}
+.ih-window-glyphs{display:flex;gap:4px;align-items:center}
+.ih-window-glyphs i{display:block;width:4px;height:4px;border:1px solid #857b6c}
+.ih-window-glyphs i:last-child{background:var(--red);border-color:var(--red)}
+.ih-scene{position:relative;flex:1;height:61px;min-height:61px;overflow:hidden;background:var(--ih-sky,#172237);contain:paint;--ih-sky:#90b9ba;--ih-band:#c4d4ba;--ih-horizon:#f1d998;--ih-far:#667f75;--ih-mid:#3e6258;--ih-near:#243d34;--ih-light:#f5c518;--ih-cloud:#f1ede4;--ih-star:#f1ede4}
+.ih-scene svg{display:block;width:100%;height:100%;position:absolute;inset:0;shape-rendering:crispEdges;image-rendering:pixelated}
+.ih-window-caption{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:4px 6px;font:8px/1 monospace;color:var(--cream)}
+.ih-phase-index{font-size:7px;color:#968b7b}
+#crm-header[data-period="madrugada"] .ih-scene{--ih-sky:#101625;--ih-band:#1b2540;--ih-horizon:#33465b;--ih-far:#35465a;--ih-mid:#242e40;--ih-near:#151e2c;--ih-light:#f1ede4;--ih-cloud:#718092}
+#crm-header[data-period="amanecer"] .ih-scene{--ih-sky:#4d4667;--ih-band:#b97576;--ih-horizon:#e9b585;--ih-far:#827180;--ih-mid:#4e5263;--ih-near:#2a3544;--ih-light:#f5c518;--ih-cloud:#eecdb1}
+#crm-header[data-period="manana"] .ih-scene{--ih-sky:#77a8b2;--ih-band:#b5cebc;--ih-horizon:#e4d8a8;--ih-far:#67877a;--ih-mid:#3f655b;--ih-near:#233e35;--ih-light:#f5c518}
+#crm-header[data-period="tarde"] .ih-scene{--ih-sky:#b3b6a0;--ih-band:#d4c597;--ih-horizon:#ecc782;--ih-far:#8b8770;--ih-mid:#5b6651;--ih-near:#313d31;--ih-light:#f5c518}
+#crm-header[data-period="atardecer"] .ih-scene{--ih-sky:#604358;--ih-band:#bd6059;--ih-horizon:#e49b6c;--ih-far:#8e5c68;--ih-mid:#5b485b;--ih-near:#302e40;--ih-light:#f5c518;--ih-cloud:#e7b198}
+#crm-header[data-period="noche"] .ih-scene{--ih-sky:#141526;--ih-band:#262840;--ih-horizon:#424458;--ih-far:#3b3d55;--ih-mid:#272b41;--ih-near:#161e2d;--ih-light:#f1ede4;--ih-cloud:#73798b}
+.ih-sky{fill:var(--ih-sky)}.ih-sky-band{fill:var(--ih-band)}.ih-horizon{fill:var(--ih-horizon)}.ih-far{fill:var(--ih-far)}.ih-mid{fill:var(--ih-mid)}.ih-near{fill:var(--ih-near)}
+.ih-clouds{fill:var(--ih-cloud);opacity:.65;animation:ih-cloud-drift 14s steps(16,end) infinite alternate}
+.ih-celestial{fill:var(--ih-light)}.ih-sun-motion{animation:ih-sun-rise 9s steps(5,end) infinite alternate}
+.ih-stars{fill:var(--ih-star);animation:ih-stars-glint 6s steps(2,end) infinite}
+.ih-reflection{fill:var(--ih-light);opacity:.38;animation:ih-water 5s steps(2,end) infinite alternate}
+.ih-night-only{display:none}
+#crm-header:is([data-period="madrugada"],[data-period="noche"]) .ih-night-only{display:inline}
+#crm-header:is([data-period="madrugada"],[data-period="noche"]) .ih-day-only{display:none}
+/* Small pixel visitors. No extra images, events, or per-frame JavaScript. */
+.ih-bird-flight{fill:var(--ih-near);opacity:0;animation:ih-bird-crossing 22s linear infinite}
+.ih-bird-wings{transform-origin:0 0;animation:ih-bird-flap .65s steps(1,end) infinite}
+.ih-shooting-star{opacity:0;animation:ih-star-crossing 27s linear infinite}
+@keyframes ih-bird-crossing{
+  0%,20%{transform:translate(-12px,16px);opacity:0}
+  22%{transform:translate(-3px,16px);opacity:.85}
+  42%{transform:translate(86px,10px);opacity:.85}
+  62%{transform:translate(175px,16px);opacity:.85}
+  64%,100%{transform:translate(184px,16px);opacity:0}
+}
+@keyframes ih-bird-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}
+@keyframes ih-star-crossing{
+  0%,72%{transform:translate(134px,4px);opacity:0}
+  73%{transform:translate(128px,7px);opacity:.9}
+  78%{transform:translate(80px,31px);opacity:.7}
+  80%,100%{transform:translate(62px,40px);opacity:0}
+}
+@keyframes ih-cloud-drift{from{transform:translateX(-2px)}to{transform:translateX(8px)}}
+@keyframes ih-sun-rise{from{transform:translateY(2px)}to{transform:translateY(-2px)}}
+@keyframes ih-stars-glint{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes ih-water{from{opacity:.2;transform:translateX(-1px)}to{opacity:.5;transform:translateX(2px)}}
+#crm-header[data-motion-paused] .ih-scene *,
+#crm-header[data-motion-paused] .ih-name,
+#crm-header[data-motion-paused] .ih-name-row,
+#crm-header[data-motion-paused] .ih-crm-letter,
+#crm-header[data-motion-paused] .ih-crm::after{animation-play-state:paused!important}
+@media(max-width:1060px) and (min-width:761px){
+  #crm-header.header{padding-inline:20px;gap:16px}.ih-identity{gap:14px}.ih-logo{width:114px;height:55px}.ih-wordmark{padding-left:16px}.ih-name-row{gap:7px}.ih-name{font-size:24px}.ih-crm{font-size:43px}.ih-kicker{font-size:7px;letter-spacing:.13em}.ih-clock-card{min-width:190px;padding-inline:11px}.ih-day-window{width:123px}
+}
+@media(max-width:760px){
+  :root{--crm-header-height:174px}
+  #crm-header.header{min-height:174px;padding:10px 16px 12px;flex-direction:column;align-items:stretch;gap:10px}
+  #crm-header::after{left:16px;width:28px}.ih-identity{justify-content:space-between;gap:13px}.ih-logo{width:114px;height:45px}.ih-wordmark{padding-left:17px;flex:1}.ih-name-row{justify-content:flex-start;gap:6px}.ih-name{font-size:25px}.ih-crm{font-size:43px}.ih-crm::after{height:2px;bottom:-4px}.ih-kicker{display:none}
+  .ih-station{gap:8px}.ih-clock-card{flex:1;min-width:0;border-radius:8px;padding:8px 11px 7px}.ih-time{font-size:38px;margin-block:4px}.ih-seconds{font-size:14px}.ih-clock-top{font-size:7px}.ih-date{font-size:8px;letter-spacing:-.015em}.ih-day-window{width:125px}.ih-scene{height:54px;min-height:54px}
+}
+@media(max-width:359px){#crm-header.header{padding-inline:12px}.ih-logo{width:91px}.ih-wordmark{padding-left:11px}.ih-name{font-size:22px}.ih-crm{font-size:38px}.ih-day-window{width:108px}.ih-date{font-size:7px}.ih-time{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#crm-header .ih-scene *,#crm-header .ih-name,#crm-header .ih-name-row,#crm-header .ih-crm-letter,#crm-header .ih-crm::after{animation:none!important}}

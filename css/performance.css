@@ -1,0 +1,21 @@
+/* Only offscreen infinite decoration is paused. No visual/style reduction. */
+.sc[data-motion-idle]::before,
+.sc[data-motion-idle] .sc-hero-eyebrow,
+.sc[data-motion-idle] .sc-hero-daylabel,
+.sc[data-motion-idle] .sc-num-wrap,
+.sc[data-motion-idle] .sc-hero-meta,
+.sc[data-motion-idle] .sc-spark-label,
+.sc[data-motion-idle] .sc-spark-total,
+.sc[data-motion-idle] .sc-day.is-today.is-payday,
+.bs-card[data-motion-idle] .bs-art {
+  animation-play-state: paused;
+}
+.sc[data-motion-idle]::before,
+.sc[data-motion-idle] .sc-hero-eyebrow,
+.sc[data-motion-idle] .sc-hero-daylabel,
+.sc[data-motion-idle] .sc-num-wrap,
+.sc[data-motion-idle] .sc-hero-meta,
+.sc[data-motion-idle] .sc-spark-label,
+.sc[data-motion-idle] .sc-spark-total {
+  will-change: auto;
+}

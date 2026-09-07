@@ -1,0 +1,101 @@
+/* INTENSITY / STUDIO LEDGER. Only the five operational cards.
+   Profit cover, calendar, navigation and replenishment design are untouched. */
+#business-status { gap:14px; }
+#business-status .si-card {
+  --si-paper:#eee8da; --si-muted:#b3b0a1; --si-line:#565646;
+  --si-bg:#242821; --si-accent:#c5d6a9;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  min-width:0; min-height:276px; padding:0; gap:0;
+  color:var(--si-paper); background:var(--si-bg); border:1px solid var(--si-line); border-radius:3px;
+  box-shadow:none; transition:border-color .3s,box-shadow .3s;
+}
+#business-status .si-card:hover { transform:none; border-color:var(--si-accent); box-shadow:0 7px 24px #0003; }
+#business-status .si-card::before { display:none; }
+#business-status .si-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:17px 18px 12px; }
+.si-heading h3 { font:500 13px/1.2 Anton,sans-serif; text-transform:uppercase; letter-spacing:.045em; }
+.si-index { font:500 7px/1.4 Inter,sans-serif; letter-spacing:.09em; color:var(--si-muted); text-align:right; }
+#business-status .si-stage { position:relative; min-height:139px; flex:1; isolation:isolate; overflow:hidden; }
+#business-status .si-stage::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg,var(--si-bg) 0%,transparent 90%); opacity:.6; }
+#business-status .si-card .bs-art { position:absolute; z-index:0; width:130px; height:130px; top:4px; right:8px; bottom:auto; max-width:none; translate:none; opacity:.94; mask-image:none; filter:saturate(.75); animation:none; transform:none; transition:transform .65s cubic-bezier(.22,1,.36,1),filter .4s; }
+#business-status .si-card:hover .bs-art { transform:translateY(-4px) rotate(-3deg); filter:saturate(1); opacity:1; }
+#business-status .si-reading { position:relative; z-index:2; padding:20px 18px 18px; max-width:100%; }
+#business-status .si-card .bs-value { display:block; margin:0; color:var(--si-paper); font:400 clamp(40px,4.9vw,68px)/1 Anton,sans-serif; letter-spacing:-.035em; white-space:normal; overflow-wrap:anywhere; max-width:100%; text-shadow:0 2px 20px var(--si-bg); }
+#business-status .si-card .si-unit { margin:9px 0 0; color:var(--si-paper); font:500 8px/1.5 Inter,sans-serif; letter-spacing:.065em; text-transform:uppercase; }
+#business-status .si-caption { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; justify-content:space-between; padding:0 18px 13px; min-height:36px; }
+#business-status .si-card .bs-sub { color:var(--si-muted); font:10px/1.65 Inter,sans-serif; max-width:100%; margin:0; }
+#business-status .si-card .bs-sub em { font:inherit; color:inherit; }
+.si-state { display:inline-flex; align-items:center; gap:5px; color:var(--si-accent); font:600 8px/1.5 Inter,sans-serif; }
+.si-state::before { content:''; width:4px; height:4px; flex:none; border-radius:50%; background:currentColor; }
+#business-status .si-link, #business-status .si-details summary { display:flex; justify-content:space-between; align-items:center; width:100%; gap:10px; padding:9px 18px; min-height:46px; border:0; border-top:1px solid var(--si-line); color:var(--si-paper); font:600 10px/1.5 Inter,sans-serif; text-align:left; cursor:pointer; list-style:none; background:transparent; transition:background .25s; }
+#business-status .si-link:hover, #business-status .si-details summary:hover { background:#ffffff0a; }
+.si-arrow { display:grid; place-items:center; width:25px; height:25px; border:1px solid var(--si-line); border-radius:50%; flex:none; font:16px/1 Inter,sans-serif; transition:transform .3s,background .3s; }
+.si-link:hover .si-arrow { transform:rotate(45deg); background:#ffffff0e; }
+.si-details summary::-webkit-details-marker { display:none; }
+.si-details[open] summary .si-arrow { transform:rotate(45deg); }
+.si-detail-body { padding:5px 18px 19px; color:var(--si-muted); font:11px/1.7 Inter,sans-serif; }
+.si-detail-body dl { margin:12px 0; }
+.si-detail-body dl>div { display:flex; flex-wrap:wrap; gap:5px 12px; justify-content:space-between; border-bottom:1px solid var(--si-line); padding:7px 0; }
+.si-detail-body dd { font-weight:600; color:var(--si-paper); overflow-wrap:anywhere; max-width:100%; }
+.si-method { font-size:9px; }
+.si-text-action { display:inline-flex; align-items:center; padding:12px 0 0; min-height:44px; font:600 10px/1.5 Inter,sans-serif; color:var(--si-paper); text-decoration:underline; text-decoration-color:var(--si-line); text-underline-offset:5px; }
+.si-text-action:hover { text-decoration-color:currentColor; }
+#business-status .si-card :is(button,summary):focus-visible { outline:2px solid var(--si-paper); outline-offset:-4px; }
+#business-status .si-card .si-orbit { position:absolute; width:130px; height:130px; border:1px solid #c5d6a92c; border-radius:50%; right:10px; top:8px; }
+.si-orbit::after { content:''; position:absolute; inset:12px; border:1px dashed #c5d6a92c; border-radius:50%; }
+#business-status .si-catalog-bar { height:3px; background:#ffffff10; margin:0 18px 12px; }
+.si-catalog-bar span { display:block; width:0; height:100%; background:var(--si-accent); transition:width .6s; }
+#business-status #bs-margin { --si-bg:#c6ccbb; --si-paper:#22281e; --si-muted:#454d3f; --si-line:#929a86; --si-accent:#344b28; }
+#business-status #bs-margin .bs-value { text-shadow:none; }
+#business-status #bs-margin .bs-art { width:184px; height:184px; top:-19px; right:4px; opacity:.75; }
+#business-status .si-crosshair { position:absolute; right:18px; top:0; color:#5a645066; font:33px/1 Inter,sans-serif; }
+#business-status #bs-margin.is-red .si-state { color:#8f2017; }
+#business-status #bs-margin.is-yellow .si-state { color:#705015; }
+#business-status #bs-inventory { --si-bg:#2e2820; --si-muted:#c7b6a1; --si-line:#675440; --si-accent:#e4c389; }
+#business-status #bs-inventory .bs-art { width:170px; height:170px; top:-13px; right:-3px; }
+#business-status #bs-inventory .bs-value { font-size:clamp(32px,3.8vw,53px); padding-top:10px; }
+#business-status .si-grid-mark { position:absolute; inset:0 10px 0 35%; background:repeating-linear-gradient(0deg,transparent 0 23px,#c7b6a116 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#c7b6a116 23px 24px); mask-image:linear-gradient(90deg,transparent,#000); }
+#business-status #bs-low { --si-bg:#302321; --si-muted:#cbb3ac; --si-line:#70423b; --si-accent:#f3a08a; }
+#business-status #bs-low .bs-art { width:193px; height:193px; right:2px; top:-38px; }
+#business-status .si-alert-mark { position:absolute; right:120px; top:0; font:125px/1 Anton,sans-serif; color:#bc6e5924; transform:rotate(-12deg); }
+#business-status #bs-low.is-empty { --si-accent:#c2c9aa; }
+#business-status #bs-orders { --si-bg:#282723; --si-line:#595446; --si-muted:#c1b6a5; --si-accent:#e7bc87; min-height:220px; grid-column:1/-1; }
+#business-status .si-orders-layout { display:grid; grid-template-columns:1.1fr 1fr .65fr; align-items:center; padding:0 26px; min-height:122px; gap:22px; }
+#business-status .si-orders-reading { display:flex; align-items:center; gap:22px; min-width:0; }
+#business-status #bs-orders .bs-value { font-size:77px; flex-shrink:0; }
+#business-status .si-envelope-scene { position:relative; height:126px; isolation:isolate; }
+#business-status #bs-orders .bs-art { width:300px; height:200px; top:-42px; right:0; }
+#business-status .si-postmark { position:absolute; top:8px; left:0; transform:rotate(-16deg); border:1px solid #c9ac7360; border-radius:50%; width:89px; height:89px; display:grid; place-content:center; text-align:center; color:#e7bc8780; font:600 8px/1.7 Inter,sans-serif; letter-spacing:.12em; }
+.si-orders-follow { padding-left:22px; border-left:1px solid var(--si-line); }
+.si-follow-label { font:500 9px/1.5 Inter,sans-serif; color:var(--si-muted); }
+.si-follow-number { font:35px/1.2 Anton,sans-serif; margin-top:4px; }
+#business-status .si-orders-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--si-line); padding-left:18px; margin-top:auto; }
+.si-orders-footer>p { font:9px/1.5 Inter,sans-serif; color:var(--si-muted); }
+#business-status .si-orders-footer .si-link { width:210px; border:0; border-left:1px solid var(--si-line); flex-shrink:0; }
+#restock { scroll-margin-top:calc(var(--crm-header-height,128px) + 115px); }
+/* Keep the original desktop column ratio so the profit cover retains its width. */
+@media(max-width:900px) { #business-status .si-card { min-height:270px; } #business-status .si-card .bs-value { font-size:65px; } #business-status #bs-inventory .bs-value { font-size:50px; } #business-status .si-orders-layout { grid-template-columns:1.2fr .8fr; } #business-status .si-envelope-scene { display:block; grid-column:1/-1; order:3; height:105px; }
+  #business-status #bs-orders .bs-art { width:270px; height:180px; top:-42px; right:4px; } }
+@media(max-width:620px) {
+  #business-status .si-card { min-height:272px; }
+  #business-status .si-heading { padding:18px 20px 10px; }
+  .si-heading h3 { font-size:16px; } .si-index { font-size:8px; }
+  #business-status .si-reading { padding:22px 20px; }
+  #business-status .si-stage { min-height:145px; }
+  /* Cancel the old mobile translate independently of transform.
+     Leave breathing room inside the clipped stage for the full garment. */
+  #business-status .si-card .bs-art { width:137px; height:137px; right:8px; top:4px; }
+  #business-status #bs-margin .bs-art { width:190px; height:190px; top:-23px; right:4px; }
+  #business-status #bs-inventory .bs-art { width:174px; height:174px; top:-14px; }
+  #business-status #bs-low .bs-art { width:212px; height:212px; top:-39px; }
+  #business-status .si-card .bs-value { font-size:70px; }
+  #business-status #bs-inventory .bs-value { font-size:52px; }
+  #business-status #bs-orders { min-height:270px; }
+  #business-status .si-orders-layout { grid-template-columns:1fr .7fr; padding:16px 20px 22px; gap:15px; }
+  #business-status .si-orders-reading { display:block; }
+  #business-status #bs-orders .bs-value { font-size:65px; }
+  .si-orders-follow { padding-left:15px; }
+  #business-status .si-orders-footer { padding:0; flex-wrap:wrap; gap:0; }
+  .si-orders-footer>p { padding:12px 20px 2px; }
+  #business-status .si-orders-footer .si-link { width:100%; border:0; }
+}
+@media(prefers-reduced-motion:reduce) { #business-status .si-card *,#business-status .si-card { transition:none!important; } }
