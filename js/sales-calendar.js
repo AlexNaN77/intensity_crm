@@ -37,8 +37,7 @@
     'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
   ];
 
-  var ALTURA_SPARK = 38;
-  var RETARDO_LETRA = 35;      // ms entre letras del brinco tipográfico
+  var ALTURA_SPARK = 58;
   var DURACION_TAP = 700;      // ms que dura la clase .is-tapped
   var DEBOUNCE_RESIZE = 180;   // ms
 
@@ -49,9 +48,11 @@
   var config = null;
   var nodos = {};
   var diaSeleccionado = null;
+  var origenDetalle = null; // Restore focus to the control that opened the receipt.
   var cacheMes = {};           // { numeroDeDia: [ventas] }
   var diasDelMes = 30;
   var hoy = 1;
+  var primerDiaSemana = 0; // Monday-first grid, local calendar dates.
   var temporizadorResize = null;
   var montado = false;
 
@@ -119,6 +120,7 @@
 
     hoy = ahora.getDate();
     diasDelMes = new Date(anio, mes + 1, 0).getDate();
+    primerDiaSemana = (new Date(anio, mes, 1).getDay() + 6) % 7;
     cacheMes = {};
 
     leeVentas().forEach(function (venta) {
@@ -165,8 +167,8 @@
     var dia = ahora.getDate();
     var esDiaDePago = esQuincena(dia, diasDelMes);
 
-    nodos.numero.textContent = dia;
-    nodos.numeroFantasma.textContent = dia;
+    nodos.numero.textContent = String(dia).padStart(2, '0');
+    nodos.numeroFantasma.textContent = String(dia).padStart(2, '0');
 
     nodos.etiquetaDia.firstElementChild.textContent =
       DIAS_LARGOS[ahora.getDay()];
@@ -180,15 +182,32 @@
       '</span>';
 
     nodos.raiz.classList.toggle('is-payday', esDiaDePago);
+    var mesNombre = MESES_LARGOS[ahora.getMonth()];
+    var mesCompleto = mesNombre + ' / ' + ahora.getFullYear();
+    nodos.raiz.querySelector('#sc-edition-month').textContent = mesCompleto;
+    nodos.raiz.querySelector('#sc-calendar-month').textContent = mesNombre;
+    nodos.raiz.querySelector('#sc-last-day').textContent = diasDelMes;
+    nodos.raiz.querySelector('#sc-progress-label').textContent = 'Día ' + dia + ' de ' + diasDelMes + ' / mes en curso';
+    nodos.raiz.querySelector('#sc-progress-fill').style.width = (dia / diasDelMes * 100) + '%';
+    nodos.raiz.querySelector('#sc-today-total').textContent = formateaDinero(totalDe(dia));
+    var registros = ventasDe(dia);
+    var piezasHoy = sumaPiezas(registros);
+    nodos.raiz.querySelector('#sc-today-count').textContent = piezasHoy + (piezasHoy === 1 ? ' pieza' : ' piezas') + ' · ' + registros.length + (registros.length === 1 ? ' registro' : ' registros');
+    nodos.hero.setAttribute('aria-label', 'Ver ventas de hoy: ' + DIAS_LARGOS[ahora.getDay()] + ' ' + dia + ' de ' + mesNombre);
   }
 
   /* ==================================================================
      SPARKLINE
      ================================================================== */
 
-  function dibujaSparkline() {
+  var ultimoAnchoSpark = 0;
+
+  function dibujaSparkline(soloCambioAncho) {
     var svg = nodos.spark;
-    var ancho = svg.clientWidth || svg.parentElement.clientWidth || 600;
+    var ancho = svg.clientWidth || svg.parentElement.clientWidth;
+    // A hidden tab has no real width. Do not replace its chart with a 600px guess.
+    if (!ancho || (soloCambioAncho && ancho === ultimoAnchoSpark)) return;
+    ultimoAnchoSpark = ancho;
     var alto = ALTURA_SPARK;
     var maximo = 0;
     var separacion = 2;
@@ -202,6 +221,8 @@
       maximo = Math.max(maximo, totalDe(dia));
     }
 
+    nodos.raiz.querySelector('#sc-chart-range').textContent = maximo > 0 ? 'Máx. diario ' + formateaDinero(maximo) : 'Aún no hay importes positivos';
+    svg.setAttribute('aria-label', 'Importe vendido por día. Máximo: ' + formateaDinero(maximo) + '. Usa los días del calendario para consultar el detalle.');
     if (maximo === 0) {
       maximo = 1;
     }
@@ -244,6 +265,11 @@
 
   function pintaTira() {
     var piezas = [];
+    var maximo = 1;
+    for (var d = 1; d <= diasDelMes; d++) maximo = Math.max(maximo, totalDe(d));
+    for (var hueco = 0; hueco < primerDiaSemana; hueco++) {
+      piezas.push('<span class="sc-day-blank" aria-hidden="true"></span>');
+    }
 
     for (var dia = 1; dia <= diasDelMes; dia++) {
       var ventas = ventasDe(dia);
@@ -283,14 +309,28 @@
       piezas.push(
         '<button type="button" class="' + clases.join(' ') + '"' +
         ' data-day="' + dia + '"' +
-        ' data-tip="' + escapaTexto(pista) + '"' +
-        ' aria-label="Día ' + dia + '. ' + escapaTexto(pista) + '">' +
-        dia +
+        ' title="' + escapaTexto(pista) + '"' +
+        ' style="--sc-volume:' + Math.max(0, total / maximo * 100).toFixed(2) + '%"' +
+        ' aria-controls="sc-panel" aria-expanded="' + (dia === diaSeleccionado) + '"' +
+        (dia === hoy ? ' aria-current="date"' : '') +
+        ' aria-label="' + escapaTexto(pista) + (esQuincena(dia, diasDelMes) ? '. Quincena' : '') + '">' +
+        '<span class="sc-day-number">' + String(dia).padStart(2, '0') + '</span>' +
+        '<span class="sc-day-value" aria-hidden="true">' + (ventas.length ? escapaTexto(dineroCorto(total)) : '—') + '</span>' +
         '</button>'
       );
     }
 
+    var sobrantes = (7 - (primerDiaSemana + diasDelMes) % 7) % 7;
+    for (var fin = 0; fin < sobrantes; fin++) piezas.push('<span class="sc-day-blank" aria-hidden="true"></span>');
     nodos.tira.innerHTML = piezas.join('');
+  }
+
+  /* Compact cells only; accessible names, titles and daily detail keep exact sums. */
+  function dineroCorto(valor) {
+    if (Math.abs(valor) < 1000) return formateaDinero(valor);
+    var absoluto = Math.abs(valor);
+    var divisor = absoluto >= 1000000 ? 1000000 : 1000;
+    return (valor < 0 ? '−' : '') + '$' + (absoluto / divisor).toLocaleString('es-MX', {maximumFractionDigits: 1}) + (divisor === 1000000 ? 'M' : 'k');
   }
 
   /* ==================================================================
@@ -320,11 +360,19 @@
       formateaDinero(sumaCampo(delMes, 'total'));
 
     nodos.pie.innerHTML = [
-      metricaHtml('', piezas, 'piezas<br>vendidas', piezas + ' piezas salidas este mes'),
-      metricaHtml('is-money', formateaDinero(ganancia), 'ganancia<br>del mes', 'Utilidad acumulada del mes'),
-      metricaHtml('is-stock', stock, 'piezas<br>en stock', 'Inventario disponible ahora mismo'),
-      metricaHtml('', formateaDinero(ticket), 'ticket<br>promedio', 'Valor promedio por pieza vendida')
+      metricaHtml('', piezas, 'Piezas vendidas · mes', piezas + ' piezas salidas este mes'),
+      metricaHtml('is-money' + (ganancia < 0 ? ' is-negative' : ''), formateaDinero(ganancia), 'Ganancia del mes', 'Utilidad acumulada del mes'),
+      metricaHtml('is-stock', stock, 'Stock disponible · ahora', 'Inventario disponible ahora mismo'),
+      metricaHtml('', formateaDinero(ticket), 'Ingreso medio / pieza', 'Importe vendido del mes dividido entre las piezas vendidas; no es el ticket por pedido')
     ].join('');
+
+    var mejorDia = null;
+    Object.keys(cacheMes).forEach(function (clave) {
+      if (mejorDia === null || totalDe(Number(clave)) > totalDe(mejorDia)) mejorDia = Number(clave);
+    });
+    var mejor = nodos.raiz.querySelector('#sc-best');
+    mejor.querySelector('strong').textContent = mejorDia === null ? '—' : 'DÍA ' + String(mejorDia).padStart(2, '0');
+    mejor.querySelector('small').textContent = mejorDia === null ? 'Sin ventas aún' : formateaDinero(totalDe(mejorDia));
   }
 
   function metricaHtml(variante, valor, etiqueta, pista) {
@@ -339,9 +387,9 @@
      PANEL DESPLEGABLE DEL DÍA
      ================================================================== */
 
-  function abreDia(dia) {
+  function abreDia(dia, origen) {
+    if (!montado || !Number.isInteger(dia) || dia < 1 || dia > diasDelMes) return;
     var ventas = ventasDe(dia);
-    var nodoDia = nodos.tira.querySelector('[data-day="' + dia + '"]');
 
     /* Segundo clic sobre el mismo día: se cierra. */
     if (diaSeleccionado === dia && nodos.panel.classList.contains('is-open')) {
@@ -349,22 +397,8 @@
       return;
     }
 
-    /* Día futuro sin ventas posibles: sacudida y nada más. */
-    if (dia > hoy && !ventas.length) {
-      if (nodoDia) {
-        nodoDia.classList.remove('shake');
-        void nodoDia.offsetWidth;
-        nodoDia.classList.add('shake');
-
-        window.setTimeout(function () {
-          nodoDia.classList.remove('shake');
-        }, 320);
-      }
-
-      return;
-    }
-
     diaSeleccionado = dia;
+    origenDetalle = origen || nodos.tira.querySelector('[data-day="' + dia + '"]');
 
     Array.prototype.forEach.call(
       nodos.tira.querySelectorAll('.sc-day'),
@@ -373,17 +407,45 @@
           'is-selected',
           Number(nodo.dataset.day) === dia
         );
+        nodo.setAttribute('aria-expanded', String(Number(nodo.dataset.day) === dia));
       }
     );
 
     pintaPanelDia(dia, ventas);
 
+    nodos.panel.inert = false;
+    nodos.panel.setAttribute('aria-hidden', 'false');
     nodos.panel.classList.add('is-open');
-    nodos.hero.setAttribute('aria-expanded', 'true');
+    nodos.hero.setAttribute('aria-expanded', String(dia === hoy));
+
+    /* The hero is far above the receipt, especially on phones. Reveal it
+       below the real sticky bars instead of opening it outside the viewport. */
+    if (origen === nodos.hero) {
+      nodos.panel.focus({preventScroll: true});
+      window.requestAnimationFrame(function () {
+        if (diaSeleccionado !== dia || !nodos.panel.classList.contains('is-open')) return;
+        var margen = 16;
+        document.querySelectorAll('#crm-header, #crm-navigation').forEach(function (barra) {
+          margen = Math.max(margen, barra.getBoundingClientRect().bottom + 16);
+        });
+        nodos.panel.style.scrollMarginTop = margen + 'px';
+        nodos.panel.scrollIntoView({
+          block: 'start',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+      });
+    }
   }
 
   function cierraPanel() {
+    if (!montado) return;
+    var devolverFoco = nodos.panel.contains(document.activeElement);
+    var origen = origenDetalle || nodos.tira.querySelector('[data-day="' + diaSeleccionado + '"]');
     diaSeleccionado = null;
+    origenDetalle = null;
+    if (devolverFoco && origen) origen.focus({preventScroll: true});
+    nodos.panel.inert = true;
+    nodos.panel.setAttribute('aria-hidden', 'true');
 
     nodos.panel.classList.remove('is-open');
     nodos.hero.setAttribute('aria-expanded', 'false');
@@ -392,6 +454,7 @@
       nodos.tira.querySelectorAll('.sc-day.is-selected'),
       function (nodo) {
         nodo.classList.remove('is-selected');
+        nodo.setAttribute('aria-expanded', 'false');
       }
     );
   }
@@ -420,14 +483,15 @@
               '<span><small>total</small>' + formateaDinero(total) + '</span>' +
             '</p>'
           : '') +
+        '<button class="sc-close" type="button" aria-label="Cerrar detalle del día">×</button>' +
       '</header>';
 
     if (!ventas.length) {
       nodos.panelInterior.innerHTML = encabezado +
         '<div class="sc-empty">' +
-          '<p class="sc-empty-badge"><span>Sin movimiento</span></p>' +
-          '<p class="sc-empty-text">Este día no registró ventas.' +
-            '<small>Cada día en blanco es un drop esperando salir.</small>' +
+          '<p class="sc-empty-badge"><span>' + (dia > hoy ? 'Por escribir' : 'Sin movimiento') + '</span></p>' +
+          '<p class="sc-empty-text">' + (dia > hoy ? 'Este día todavía está por llegar.' : dia === hoy ? 'Hoy todavía no hay ventas registradas.' : 'Este día no registró ventas.') +
+            '<small>El siguiente movimiento es tuyo.</small>' +
           '</p>' +
         '</div>';
 
@@ -450,21 +514,15 @@
         formateaDinero(ganancia) + '</strong>' +
       '</p>';
 
-    /* Letras individuales para el brinco tipográfico al tocar. */
-    Array.prototype.forEach.call(
-      nodos.panelInterior.querySelectorAll('.sc-sale-name'),
-      function (nodo) {
-        creaLetras(nodo);
-      }
-    );
+    /* Product names remain real text: wrapping and assistive reading stay intact. */
   }
 
   function ventaHtml(venta, indice) {
     var ganancia = Number(venta.profit) || 0;
     var piezas = Number(venta.qty) || 1;
     var miniatura = venta.itemPhoto
-      ? '<img src="' + escapaTexto(venta.itemPhoto) + '" alt="">'
-      : '<span aria-hidden="true">🔥</span>';
+      ? '<img src="' + escapaTexto(venta.itemPhoto) + '" alt="" loading="lazy" decoding="async">'
+      : '<span aria-hidden="true">' + String(indice + 1).padStart(2, '0') + '</span>';
 
     var meta = [];
 
@@ -502,33 +560,12 @@
           '<span class="sc-sale-profit' +
             (ganancia < 0 ? ' is-negative' : '') + '">' +
             (ganancia < 0 ? '−' : '+') +
-            formateaDinero(Math.abs(ganancia)) + '</span>' +
+            formateaDinero(Math.abs(ganancia)) + ' utilidad</span>' +
         '</div>' +
       '</article>';
   }
 
-  /* ------------------------------------------------------------------
-     BRINCO TIPOGRÁFICO POR LETRA
-     ------------------------------------------------------------------ */
-
-  function creaLetras(nodo) {
-    var texto = nodo.textContent;
-    var piezas = '';
-
-    for (var i = 0; i < texto.length; i++) {
-      var caracter = texto.charAt(i);
-
-      if (caracter === ' ') {
-        piezas += '<span class="sc-letter">&nbsp;</span>';
-        continue;
-      }
-
-      piezas += '<span class="sc-letter" style="animation-delay:' +
-        (i * RETARDO_LETRA) + 'ms">' + escapaTexto(caracter) + '</span>';
-    }
-
-    nodo.innerHTML = piezas;
-  }
+  /* Brief activation feedback; product names are not split into animated glyphs. */
 
   function animaVenta(tarjeta) {
     tarjeta.classList.remove('is-tapped');
@@ -547,7 +584,7 @@
   function instalaEventos() {
     /* Hero: abre / cierra el día de hoy. */
     nodos.hero.addEventListener('click', function () {
-      abreDia(hoy);
+      abreDia(hoy, nodos.hero);
     });
 
     /* Tira de días (delegación). */
@@ -560,6 +597,28 @@
 
       abreDia(Number(nodo.dataset.day));
     });
+
+    /* Keyboard traversal follows the actual Monday-first calendar grid. */
+    nodos.tira.addEventListener('keydown', function (evento) {
+      var nodo = evento.target.closest('.sc-day');
+      if (!nodo) return;
+      var dia = Number(nodo.dataset.day);
+      var destinos = {ArrowLeft: dia - 1, ArrowRight: dia + 1, ArrowUp: dia - 7, ArrowDown: dia + 7, Home: 1, End: diasDelMes};
+      if (!(evento.key in destinos)) return;
+      evento.preventDefault();
+      var destino = Math.max(1, Math.min(diasDelMes, destinos[evento.key]));
+      nodos.tira.querySelector('[data-day="' + destino + '"]').focus();
+    });
+    nodos.tira.addEventListener('mouseover', function (evento) {
+      var nodo = evento.target.closest('.sc-day');
+      if (nodo) marcaEnlazado(Number(nodo.dataset.day));
+    });
+    nodos.tira.addEventListener('mouseout', function () { marcaEnlazado(null); });
+    nodos.tira.addEventListener('focusin', function (evento) {
+      var nodo = evento.target.closest('.sc-day');
+      if (nodo) marcaEnlazado(Number(nodo.dataset.day));
+    });
+    nodos.tira.addEventListener('focusout', function () { marcaEnlazado(null); });
 
     /* Sparkline: cada barra apunta al mismo día que la píldora. */
     nodos.spark.addEventListener('click', function (evento) {
@@ -587,8 +646,12 @@
       marcaEnlazado(null);
     });
 
-    /* Tarjetas de venta: brinco tipográfico + callback opcional. */
+    /* Tarjetas de venta: feedback breve + callback opcional. */
     nodos.panelInterior.addEventListener('click', function (evento) {
+      if (evento.target.closest('.sc-close')) {
+        cierraPanel();
+        return;
+      }
       var tarjeta = evento.target.closest('.sc-sale');
 
       if (!tarjeta) {
@@ -624,19 +687,26 @@
       }
     });
 
-    /* El sparkline es responsivo: se redibuja al cambiar el ancho. */
-    window.addEventListener('resize', function () {
+    /* Observe actual chart width, not address-bar/keyboard height changes.
+       Also catches reopening a cached tab after rotating the phone. */
+    function programaResize() {
       window.clearTimeout(temporizadorResize);
-
       temporizadorResize = window.setTimeout(function () {
-        if (montado) {
-          dibujaSparkline();
-        }
+        if (montado) dibujaSparkline(true);
       }, DEBOUNCE_RESIZE);
-    });
+    }
+    if (window.ResizeObserver) {
+      var observer = new ResizeObserver(programaResize);
+      observer.observe(nodos.spark);
+    } else {
+      window.addEventListener('resize', programaResize);
+    }
   }
 
   function marcaEnlazado(dia) {
+    Array.prototype.forEach.call(nodos.spark.querySelectorAll('.sc-spark-bar'), function (barra) {
+      barra.classList.toggle('is-linked', dia != null && Number(barra.dataset.day) === dia);
+    });
     Array.prototype.forEach.call(
       nodos.tira.querySelectorAll('.sc-day'),
       function (nodo) {
@@ -729,6 +799,7 @@
     }
 
     var ahora = reconstruyeCache();
+    if (diaSeleccionado != null && diaSeleccionado > diasDelMes) cierraPanel();
 
     pintaHero(ahora);
     dibujaSparkline();

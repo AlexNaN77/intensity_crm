@@ -241,6 +241,26 @@
     pintaInventario(m);
     pintaStockBajo(m);
     pintaPedidos(m);
+    pintaStudio(m);
+  }
+
+  /* Presentation only; the existing metric calculations remain authoritative. */
+  function pintaStudio(m) {
+    function text(id, value) {
+      var node = nodos.raiz.querySelector('#' + id);
+      if (node) node.textContent = value;
+    }
+    text('si-active-state', m.totalItems ? Math.round(m.enVenta / m.totalItems * 100) + '% del catálogo' : 'Sin catálogo');
+    var fill = nodos.raiz.querySelector('#si-active-fill');
+    if (fill) fill.style.width = (m.totalItems ? m.enVenta / m.totalItems * 100 : 0) + '%';
+    text('si-margin-state', m.ingresos <= 0 ? 'Sin datos' : m.margen < 0 ? 'Negativo' : m.margen >= 40 ? 'Alto · ≥ 40%' : m.margen >= 25 ? 'Medio · 25–39%' : 'Bajo · < 25%');
+    text('si-margin-profit', formateaDinero(m.ganancia));
+    text('si-margin-revenue', formateaDinero(m.ingresos));
+    text('si-inventory-full', formateaDinero(m.valorInventario));
+    text('si-inventory-units', m.unidadesInventario);
+    nodos.inventoryValue.title = 'Valor a precio de venta: ' + formateaDinero(m.valorInventario);
+    text('si-low-state', m.stockBajo || m.agotados ? 'Revisar' : 'Sin alertas');
+    text('si-orders-cold', m.pedidosTibios);
   }
 
   function pintaHeroe(m) {
@@ -248,6 +268,19 @@
 
     nodos.heroValue.textContent = texto;
     nodos.heroGhost.textContent = texto;
+    nodos.heroValue.title = 'Ganancia total: ' + formateaDinero(m.ganancia);
+    nodos.hero.style.setProperty('--bp-number-size', Math.min(24, 145 / texto.length) + 'cqi');
+    nodos.hero.classList.toggle('is-negative', m.ganancia < 0);
+    nodos.profitState.textContent = m.ventas === 0
+      ? 'Todavía no hay ventas.'
+      : m.ganancia < 0
+        ? 'Balance negativo. Revisa la ganancia de tus ventas.'
+        : m.ganancia === 0
+          ? 'Ventas registradas, sin ganancia acumulada.'
+          : 'Ganancia acumulada de tus ventas.';
+    nodos.revenueFull.textContent = formateaDinero(m.ingresos);
+    nodos.profitFull.textContent = formateaDinero(m.ganancia);
+    nodos.monthFull.textContent = formateaDinero(m.gananciaMes);
 
     nodos.heroMeta.innerHTML = [
       chip('', m.ventas, m.ventas === 1 ? 'venta' : 'ventas'),
@@ -255,7 +288,7 @@
       chip(
         m.gananciaMes < 0 ? 'is-negative' : (m.gananciaMes > 0 ? 'is-positive' : ''),
         dineroCorto(m.gananciaMes),
-        'este mes'
+        'ganancia / mes'
       )
     ].join('');
 
@@ -333,7 +366,7 @@
 
     nodos.lowSub.innerHTML = m.agotados > 0
       ? '<em>' + escapaTexto(partes[0]) + '</em> · ' + partes[1]
-      : partes[0] || '≤ 2 piezas';
+      : '≤ 2 piezas por modelo';
 
     var hayProblema = m.stockBajo > 0 || m.agotados > 0;
 
@@ -351,7 +384,7 @@
 
     nodos.ordersSub.innerHTML = m.pedidosActivos > 0
       ? 'conversaciones abiertas' + extra
-      : '<em>nadie esperando respuesta</em>';
+      : m.pedidosTibios > 0 ? '<em>sin conversaciones activas</em>' : '<em>nadie esperando respuesta</em>';
 
     nodos.orders.classList.toggle('is-empty', m.pedidosActivos === 0);
   }
@@ -385,6 +418,10 @@
       heroValue: raiz.querySelector('#bs-hero-value'),
       heroGhost: raiz.querySelector('#bs-hero-ghost'),
       heroMeta: raiz.querySelector('#bs-hero-meta'),
+      profitState: raiz.querySelector('#bp-profit-state'),
+      revenueFull: raiz.querySelector('#bp-revenue-full'),
+      profitFull: raiz.querySelector('#bp-profit-full'),
+      monthFull: raiz.querySelector('#bp-month-full'),
 
       active: raiz.querySelector('#bs-active'),
       activeValue: raiz.querySelector('#bs-active-value'),
@@ -425,6 +462,14 @@
         config.onOrders();
       });
     }
+
+    var actions = {inventory:'onInventory', sales:'onSales', restock:'onRestock', cold:'onCold'};
+    raiz.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-bs-action]');
+      if (!button || !raiz.contains(button)) return;
+      var callback = config[actions[button.dataset.bsAction]];
+      if (typeof callback === 'function') callback();
+    });
 
     /* Si un artwork no carga, la tarjeta se queda limpia en lugar
        de mostrar el icono de imagen rota. */
