@@ -152,6 +152,11 @@
   #crm-navigation .tab-btn:hover .cn-label { transform: translateX(2px); }
   #crm-navigation .tab-btn:hover::after { color: var(--red, #e02315); opacity: 1; transform: scaleX(1); }
 }
+/* Nueve secciones caben completas en 1180px. */
+@media (min-width: 1061px) {
+  #crm-navigation .cn-track { gap: 5px; }
+  #crm-navigation .tab-btn { min-width: 116px; padding-inline: 13px; column-gap: 6px; }
+}
 @media (max-width: 1060px) {
   #crm-navigation { padding-inline: 20px; }
   #crm-navigation .tab-btn { min-width: 119px; padding-inline: 12px; column-gap: 6px; }

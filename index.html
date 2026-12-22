@@ -2212,6 +2212,7 @@ body.order-touch-dragging .drop-order-list{
 <link rel="stylesheet" href="css/studio-indicators.css">
 <link rel="stylesheet" href="css/studio-goals.css">
 <link rel="stylesheet" href="css/codigos.css">
+<link rel="stylesheet" href="css/outfits.css">
 </head>
 <body>
 
@@ -2293,13 +2294,17 @@ body.order-touch-dragging .drop-order-list{
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M9 6v2m0 3v2m0 3v2m4-3 4-6"/></svg>
       <span class="cn-index" aria-hidden="true">06<span>/</span></span><span class="cn-label">Códigos</span><span class="count-pill" id="c-cod">0</span>
     </button>
+    <button type="button" class="tab-btn" id="tab-outfits" data-tab="outfits" role="tab" aria-selected="false" aria-controls="panel-outfits" tabindex="-1">
+      <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20M8 4v3m8-3v3"/><path d="m8 7-5 3 1.8 4L7 13v8h10v-8l2.2 1L21 10l-5-3c-1 2.2-7 2.2-8 0Z"/></svg>
+      <span class="cn-index" aria-hidden="true">07<span>/</span></span><span class="cn-label">Outfits</span><span class="count-pill" id="c-out" title="Publicados">0</span>
+    </button>
     <button type="button" class="tab-btn" id="tab-stats" data-tab="stats" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16M6 15v-4m6 4V7m6 8V3"/></svg>
-      <span class="cn-index" aria-hidden="true">07<span>/</span></span><span class="cn-label">Stats</span>
+      <span class="cn-index" aria-hidden="true">08<span>/</span></span><span class="cn-label">Stats</span>
     </button>
     <button type="button" class="tab-btn" id="tab-datos" data-tab="datos" role="tab" aria-selected="false" aria-controls="panel-datos" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v7m0 4v7M12 3v12m0 4v2m7-18v2m0 4v12"/><path d="M2 10h6v4H2zm7 5h6v4H9zm7-10h6v4h-6z"/></svg>
-      <span class="cn-index" aria-hidden="true">08<span>/</span></span><span class="cn-label">Datos</span>
+      <span class="cn-index" aria-hidden="true">09<span>/</span></span><span class="cn-label">Datos</span>
     </button>
   </div>
 </nav>
@@ -2841,6 +2846,27 @@ body.order-touch-dragging .drop-order-list{
       </div>
       <div class="cd-orders" id="cd-orders"></div>
       <p class="help-text" id="cd-limit" hidden>Se muestran los últimos 200 pedidos.</p>
+    </div>
+  </div>
+
+  <!-- OUTFITS · js/outfits.js, css/outfits.css, sql/03-outfits.sql -->
+  <div class="tab-panel" id="panel-outfits">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="material-icons">checkroom</span> Outfits / <em>para compartir</em></div>
+        <button type="button" class="btn btn-primary" id="of-new"><span class="material-icons">add</span> Nuevo outfit</button>
+      </div>
+      <div class="cd-error" id="of-error" role="alert" hidden><span id="of-error-text"></span><button type="button" class="btn btn-ghost" id="of-retry">Reintentar</button></div>
+      <p class="of-lectura" id="of-lectura" hidden></p>
+      <div class="of-list" id="of-list"></div>
+    </div>
+    <div class="card" id="of-ideas-card" hidden>
+      <div class="card-header" style="margin-bottom:8px">
+        <div class="card-title"><span class="material-icons">inventory_2</span> Ideas / <em>con lo que más tienes</em></div>
+        <button type="button" class="btn btn-ghost" id="of-otras"><span class="material-icons">refresh</span> Otras ideas</button>
+      </div>
+      <p class="help-text">Juntan prendas que combinan y de las que te quedan más piezas. Toca una para abrirla en el taller.</p>
+      <div class="of-ideas" id="of-ideas"></div>
     </div>
   </div>
 
@@ -3692,6 +3718,51 @@ body.order-touch-dragging .drop-order-list{
 </div>
 
 <!-- MODAL CONTACT -->
+<!-- TALLER DE OUTFITS · js/outfits.js -->
+<div class="of-taller" id="of-taller" role="dialog" aria-modal="true" aria-labelledby="of-taller-t" hidden>
+  <div class="of-escena" id="of-escena">
+    <div class="of-plano" id="of-plano"></div>
+    <div class="of-flechas" id="of-flechas"></div>
+    <div class="of-atajos">
+      <button type="button" class="btn" data-ta="suerte"><span class="material-icons" aria-hidden="true">casino</span> Sorpréndeme</button>
+      <button type="button" class="btn" data-ta="bodega"><span class="material-icons" aria-hidden="true">inventory_2</span> Con más piezas</button>
+    </div>
+  </div>
+  <form class="of-panel" id="of-form" novalidate>
+    <header><h2 id="of-taller-t" tabindex="-1">Nuevo <em>outfit</em></h2><button type="button" class="modal-close" data-ta="cierra" aria-label="Cerrar">✕</button></header>
+    <ul class="of-prendas" id="of-prendas"></ul>
+    <div class="form-group"><label for="of-nombre">Nombre *</label><input class="inp" id="of-nombre" maxlength="40" autocomplete="off" placeholder="Pierna negro"></div>
+    <div class="form-group"><label for="of-mensaje">Mensaje</label><textarea class="inp" id="of-mensaje" maxlength="140" rows="2" placeholder="Lo que les dirías al mandárselo"></textarea></div>
+    <div class="form-group"><label for="of-enlace">Enlace</label><div class="of-liga-campo"><span>intensitywear.store/fit/</span><input class="inp" id="of-enlace" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="of-enlace-help"></div><p class="help-text" id="of-enlace-help"></p></div>
+    <div class="form-group"><label for="of-codigo">Código de descuento</label><select class="inp" id="of-codigo" aria-describedby="of-codigo-help"></select><p class="help-text" id="of-codigo-help">Se aplica solo cuando alguien agrega el outfit a su carrito.</p></div>
+    <label class="of-check"><input type="checkbox" id="of-tienda" checked> Mostrarlo también en la tienda</label>
+    <p id="of-form-error" role="alert" hidden></p>
+    <footer><strong id="of-total">$0</strong><button type="button" class="btn btn-ghost" data-ta="borrador" id="of-borrador">Guardar borrador</button><button type="button" class="btn btn-primary" data-ta="publica" id="of-publica">Publicar</button></footer>
+    <div class="of-closet" id="of-closet" hidden>
+      <header><h2 id="of-closet-t">Gorras</h2><button type="button" class="modal-close" data-ta="cierra-closet" aria-label="Cerrar">✕</button></header>
+      <input class="inp" id="of-busca" type="search" autocomplete="off" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+      <div class="of-closet-lista" id="of-closet-lista"></div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-bg" id="of-comparte">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="of-comparte-t">
+    <a class="of-foto" data-co="imagen" id="of-baja" href="#" aria-label="Descargar la imagen para historias"><img id="of-historia" alt="El outfit colgado, en formato de historia"></a>
+    <div class="of-reparte">
+      <div class="modal-title"><span>Ya está <em>publicado</em></span><button type="button" class="modal-close" id="of-comparte-x" data-co="cierra" aria-label="Cerrar">✕</button></div>
+      <h3 id="of-comparte-t"></h3>
+      <div class="of-liga"><span id="of-liga"></span><button type="button" class="btn btn-cream" data-co="enlace">Copiar enlace</button></div>
+      <div class="form-group" style="flex:1"><label for="of-texto">Texto para mandar</label><textarea class="inp" id="of-texto" rows="6"></textarea></div>
+      <div class="cd-actions">
+        <button type="button" class="btn es-wa" data-co="wa">Mandar por WhatsApp</button>
+        <button type="button" class="btn btn-ghost" data-co="texto">Copiar texto</button>
+        <button type="button" class="btn btn-ghost" id="of-imagen">Bajar imagen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="cd-modal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cd-modal-title">
     <div class="modal-title"><span id="cd-modal-title">Nuevo <em>código</em></span><button type="button" class="modal-close" data-close aria-label="Cerrar">✕</button></div>
@@ -4191,6 +4262,10 @@ function switchTab(tab){
 
   if(tab==='codigos'){
     IntensityCodigos.refresh();
+  }
+
+  if(tab==='outfits'){
+    IntensityOutfits.refresh();
   }
 
   if(tab==='datos'){
@@ -7842,5 +7917,6 @@ document.addEventListener('click',event=>{
 
 </script>
 <script src="js/codigos.js"></script>
+<script src="js/outfits.js"></script>
 </body>
 </html>

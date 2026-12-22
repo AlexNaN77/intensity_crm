@@ -1,5 +1,17 @@
 # Intensity CRM
 
+## Outfits para compartir · 22 de diciembre de 2026
+
+- **Pestaña nueva «Outfits»** (`js/outfits.js`, `css/outfits.css`). Se cuelgan las prendas en el taller, se les pone nombre y sale el enlace `https://intensitywear.store/fit/ENLACE`. Quien lo abre ve el outfit colgado en 3D, lo guarda, le cambia prendas o lo agrega a su carrito.
+- **Al publicar** se abre «Compartir»: imagen lista para historias, texto editable, WhatsApp y copiar enlace. El enlace pegado en WhatsApp muestra la imagen del outfit (la arma la tienda en `/fit/imagen.php`).
+- **Ideas con lo que más tienes:** juntan prendas que combinan y de las que quedan más piezas. «Otras ideas» propone otras cuatro.
+- **Resultados por outfit:** cuántas personas lo abrieron, lo guardaron y lo pasaron al carrito, sus pedidos y lo vendido en pedidos confirmados. Solo cuenta las prendas de ese outfit.
+- **Código de descuento opcional:** se aplica solo cuando alguien agrega el outfit al carrito.
+- **Reglas:** el enlace ya no cambia después de publicar; un outfit con pedidos se pausa, no se borra; si una prenda se agota, el outfit sale sin ella y aquí aparece el aviso.
+- **Datos:** `sql/03-outfits.sql`, ya instalado y se puede correr varias veces. Solo agrega tablas; no cambia productos, códigos ni pedidos. `sql/03-outfits-deshacer.sql` lo quita.
+- **3D:** `js/perchero-3d.js` es una copia del motor de la tienda (`js/23-perchero-3d.js`), en WebGL2 y sin librerías. Baja hasta que se abre el taller. Sin WebGL2 se ven las prendas fijas. Los recortes se piden a `intensitywear.store/images/prendas/`; una prenda sin recorte cuelga como foto impresa.
+- **Verificado en local:** 49 pruebas de SQL y 33 del CRM con datos de prueba, en 320, 390, 439 y 1440 px. No se probó con la sesión real de Alejandro ni en un celular físico.
+
 ## Códigos de influencers y pedidos de la tienda · 22 de diciembre de 2026
 
 - **Pestaña nueva «Códigos»** (`js/codigos.js`, `css/codigos.css`): crear, editar, pausar y borrar códigos, copiar el código o el enlace `https://intensitywear.store/?codigo=CODIGO`, y ver canjes, ventas confirmadas y total vendido. Un código con pedidos ya no se borra, solo se pausa. «Aplica en» decide si el descuento cuenta en todas las prendas, solo en las que no tienen rebaja o solo en las rebajadas (las que tienen precio anterior mayor al actual). La compra mínima se mide sobre esas mismas prendas.
@@ -8,7 +20,7 @@
 - **Base de datos** (`sql/`): `01-codigos.sql` ya está instalado en Supabase y se puede correr varias veces. `99-deshacer.sql` quita todo, incluidos códigos y pedidos. `02-permisos.sql` también está instalado: solo la cuenta de Alejandro edita productos, drops, tipos, configuración y fotos. Se revierte con `02-permisos-deshacer.sql`. Si algún día entra otra persona al CRM, su cuenta se agrega en `es_admin_intensity()`. `propuesta-ocultar-costo.sql` es una propuesta, **no está aplicada**.
 - Solo administra la cuenta indicada en `es_admin_intensity()`. Los visitantes solo pueden ejecutar `cotizar` y `crear_pedido`, que toman los precios de la base y nunca del navegador.
 - **Verificado con datos de prueba en un Postgres local:** 137 pruebas de SQL, 36 de la tienda y 35 del CRM en 375, 768 y 1440 px. No se probó con la sesión real de Alejandro.
-- **CRM sin publicar:** está en una rama hasta que se revise.
+- **Publicado** el 22 de diciembre de 2026 en https://alexnan77.github.io/intensity_crm/.
 
 ## Corrección actual · artworks sin recortes
 
