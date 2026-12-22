@@ -3753,7 +3753,7 @@ body.order-touch-dragging .drop-order-list{
       <div class="modal-title"><span>Ya está <em>publicado</em></span><button type="button" class="modal-close" id="of-comparte-x" data-co="cierra" aria-label="Cerrar">✕</button></div>
       <h3 id="of-comparte-t"></h3>
       <div class="of-liga"><span id="of-liga"></span><button type="button" class="btn btn-cream" data-co="enlace">Copiar enlace</button></div>
-      <div class="form-group" style="flex:1"><label for="of-texto">Texto para mandar</label><textarea class="inp" id="of-texto" rows="6"></textarea></div>
+      <div class="form-group" style="flex:1"><label for="of-texto">Texto para mandar</label><div class="of-saludos" id="of-saludos" role="group" aria-label="Cómo empieza el texto"></div><textarea class="inp" id="of-texto" rows="6"></textarea></div>
       <div class="cd-actions">
         <button type="button" class="btn es-wa" data-co="wa">Mandar por WhatsApp</button>
         <button type="button" class="btn btn-ghost" data-co="texto">Copiar texto</button>
@@ -4278,6 +4278,13 @@ function switchTab(tab){
 }
 
 document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+/* …/intensity_crm/#codigos y #outfits abren directo esa pestaña. Sin sesión, se abre al entrar. */
+function openTabFromHash(){
+  const tab=location.hash.slice(1);
+  if(appStarted&&document.getElementById('panel-'+tab)) switchTab(tab);
+}
+addEventListener('hashchange',openTabFromHash);
 
 /* CLOCK */
 function clock(){
@@ -7832,6 +7839,7 @@ async function startApp(){
 
     toast('cloud_done','Conectado a la nube');
     IntensityCodigos.refresh();
+    openTabFromHash();
   }catch(error){
     appStarted=false;
 

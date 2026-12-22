@@ -434,14 +434,35 @@ window.IntensityOutfits = (function () {
   }
 
   /* ================= compartir ================= */
-  let compartido = null, archivo = {};
+  let compartido = null, archivo = {}, saludo = 0;
+  /* Cómo empieza el texto. Lo demás se arma solo, y todo se puede cambiar a mano. */
+  const SALUDOS = [
+    ['Del día', n => `Mi gente, ahí les va el outfit del día: ${n}.`],
+    ['Nuevo', n => `Mi gente, aquí les va un outfit: ${n}.`],
+    ['Para regalar', n => `Mi gente, si no saben qué regalar, ahí les va: ${n}.`]
+  ];
+  const textoDe = (o, i) => [`${SALUDOS[i][1](o.nombre)}${o.mensaje ? ` ${o.mensaje}` : ''}`, 'Ábranlo, guárdenlo o cámbienle lo que quieran:', urlDe(o), o.codigo && `Código: ${o.codigo}`].filter(Boolean).join('\n');
+  function ponSaludo(i) {
+    const caja = $('of-texto'), antes = SALUDOS[saludo][1](compartido.nombre), ahora = SALUDOS[i][1](compartido.nombre);
+    /* Si ya lo editó a mano, solo cambia la primera frase. */
+    caja.value = caja.value.startsWith(antes) ? ahora + caja.value.slice(antes.length) : textoDe(compartido, i);
+    saludo = i;
+    pintaSaludos();
+  }
+  function pintaSaludos() {
+    const caja = $('of-saludos');
+    if (!caja) return;                               // página guardada de antes, sin este renglón
+    caja.innerHTML = SALUDOS.map(([t], i) => `<button type="button" class="filter-chip${i === saludo ? ' active' : ''}" data-co="saludo" data-i="${i}" aria-pressed="${i === saludo}">${t}</button>`).join('');
+  }
   function abreCompartir(o) {
     compartido = o;
     $('of-comparte-t').textContent = o.nombre;
     $('of-historia').src = historiaDe(o);
     $('of-baja').href = historiaDe(o, true);
     $('of-liga').textContent = urlDe(o).replace('https://', '');
-    $('of-texto').value = [`Mi gente, aquí les va un outfit: ${o.nombre}.${o.mensaje ? ` ${o.mensaje}` : ''}`, 'Ábranlo, guárdenlo o cámbienle lo que quieran:', urlDe(o), o.codigo && `Código: ${o.codigo}`].filter(Boolean).join('\n');
+    saludo = 0;
+    pintaSaludos();
+    $('of-texto').value = textoDe(o, saludo);
     $('of-comparte').classList.add('open');
     $('of-comparte-x').focus();
   }
@@ -484,6 +505,7 @@ window.IntensityOutfits = (function () {
     const boton = event.target.closest('[data-co]');
     if (!boton && event.target !== $('of-comparte')) return;
     switch (boton?.dataset.co) {
+      case 'saludo': ponSaludo(Number(boton.dataset.i)); return $('of-saludos').children[saludo].focus();
       case 'texto': return copia($('of-texto').value, 'Texto copiado');
       case 'enlace': return copia(urlDe(compartido), 'Enlace copiado');
       case 'wa': return window.open(`https://wa.me/?text=${encodeURIComponent($('of-texto').value)}`, '_blank', 'noopener');

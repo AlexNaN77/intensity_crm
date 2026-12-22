@@ -5,6 +5,9 @@
 - **Pestaña nueva «Outfits»** (`js/outfits.js`, `css/outfits.css`). Se cuelgan las prendas en el taller, se les pone nombre y sale el enlace `https://intensitywear.store/fit/ENLACE`. Quien lo abre ve el outfit colgado en 3D, lo guarda, le cambia prendas o lo agrega a su carrito.
 - **Al publicar** se abre «Compartir»: imagen lista para historias, texto editable, WhatsApp y copiar enlace. El enlace pegado en WhatsApp muestra la imagen del outfit (la arma la tienda en `/fit/imagen.php`).
 - **Ideas con lo que más tienes:** juntan prendas que combinan y de las que quedan más piezas. «Otras ideas» propone otras cuatro.
+- **Cómo empieza el texto:** «Del día» (Mi gente, ahí les va el outfit del día), «Nuevo» o «Para regalar». Cambia solo la primera frase y respeta lo que ya se haya escrito a mano.
+- **Enlaces directos:** `/intensity_crm/#outfits` y `/intensity_crm/#codigos` abren esa pestaña; si no hay sesión, se abre al entrar.
+- **Recorrido para el dueño:** `https://intensitywear.store/recorrido/` enseña lo nuevo de la tienda y de estas dos pestañas, con datos de ejemplo.
 - **Resultados por outfit:** cuántas personas lo abrieron, lo guardaron y lo pasaron al carrito, sus pedidos y lo vendido en pedidos confirmados. Solo cuenta las prendas de ese outfit.
 - **Código de descuento opcional:** se aplica solo cuando alguien agrega el outfit al carrito.
 - **Reglas:** el enlace ya no cambia después de publicar; un outfit con pedidos se pausa, no se borra; si una prenda se agota, el outfit sale sin ella y aquí aparece el aviso.
