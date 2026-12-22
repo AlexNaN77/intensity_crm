@@ -49,12 +49,19 @@ create table if not exists public.codigos (
   constraint codigos_fechas      check (inicia is null or termina is null or termina >= inicia)
 );
 
+-- A qué prendas aplica: 'todas', 'sin_rebaja' (precio normal) o 'con_rebaja'.
+-- Una prenda está rebajada cuando su precio anterior (old) es mayor al actual.
+alter table public.codigos add column if not exists aplica text not null default 'todas';
+alter table public.codigos drop constraint if exists codigos_aplica;
+alter table public.codigos add  constraint codigos_aplica
+  check (aplica in ('todas', 'sin_rebaja', 'con_rebaja'));
+
 create table if not exists public.pedidos (
   id          bigint generated always as identity primary key,
   folio       text not null unique,
   codigo_id   bigint references public.codigos(id) on delete restrict,
   codigo      text,                -- copia: el pedido conserva el código que usó
-  items       jsonb not null,      -- [{id, nombre, talla, cantidad, precio}]
+  items       jsonb not null,      -- [{id, nombre, talla, cantidad, precio, rebajada}]
   subtotal    numeric(12,2) not null,
   descuento   numeric(12,2) not null default 0,
   total       numeric(12,2) not null,
@@ -135,7 +142,7 @@ begin
     order by 4
   loop
     -- Mismas reglas que usa la tienda para mostrar una prenda.
-    select p.id, p.name, p.price, p.stock into v_prod
+    select p.id, p.name, p.price, p.stock, coalesce(p.old, 0) > p.price as rebajada into v_prod
     from public.products p
     where p.id = v_fila.id
       and coalesce(p.status, 'available') = 'available'
@@ -159,7 +166,8 @@ begin
     v_subtotal  := v_subtotal + round(v_prod.price, 2) * v_fila.cantidad;
     v_renglones := v_renglones || jsonb_build_object(
       'id', v_prod.id, 'nombre', v_prod.name, 'talla', v_fila.talla,
-      'cantidad', v_fila.cantidad, 'precio', round(v_prod.price, 2));
+      'cantidad', v_fila.cantidad, 'precio', round(v_prod.price, 2),
+      'rebajada', v_prod.rebajada);
   end loop;
 
   return jsonb_build_object('ok', true, 'items', v_renglones, 'subtotal', round(v_subtotal, 2));
@@ -167,8 +175,10 @@ end;
 $$;
 
 -- Decide si un código aplica y cuánto descuenta. Única fuente de esas reglas:
--- la usan cotizar() y crear_pedido().
-create or replace function public.intensity_descuento(p_codigo public.codigos, p_subtotal numeric)
+-- la usan cotizar() y crear_pedido(). El descuento y la compra mínima cuentan
+-- solo las prendas a las que aplica el código.
+drop function if exists public.intensity_descuento(public.codigos, numeric);
+create or replace function public.intensity_descuento(p_codigo public.codigos, p_items jsonb)
 returns jsonb
 language plpgsql
 stable
@@ -176,7 +186,8 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_hoy date := (now() at time zone 'America/Mexico_City')::date;
+  v_hoy  date := (now() at time zone 'America/Mexico_City')::date;
+  v_base numeric;
 begin
   if p_codigo.id is null then
     return jsonb_build_object('motivo', 'no_existe');
@@ -188,13 +199,23 @@ begin
     return jsonb_build_object('motivo', 'vencido');
   elsif p_codigo.limite is not null and public.intensity_canjes(p_codigo.id) >= p_codigo.limite then
     return jsonb_build_object('motivo', 'agotado');
-  elsif p_codigo.minimo is not null and p_subtotal < p_codigo.minimo then
-    return jsonb_build_object('motivo', 'minimo', 'minimo', p_codigo.minimo);
   end if;
 
-  return jsonb_build_object('descuento', least(
-    p_subtotal,
-    case p_codigo.tipo when 'porcentaje' then round(p_subtotal * p_codigo.valor / 100, 2)
+  select coalesce(sum((i->>'precio')::numeric * (i->>'cantidad')::integer), 0) into v_base
+  from jsonb_array_elements(p_items) i
+  where p_codigo.aplica = 'todas'
+     or (p_codigo.aplica = 'con_rebaja') = (i->>'rebajada')::boolean;
+
+  if v_base = 0 then
+    return jsonb_build_object('motivo', 'sin_prendas', 'aplica', p_codigo.aplica);
+  elsif p_codigo.minimo is not null and v_base < p_codigo.minimo then
+    return jsonb_build_object('motivo', 'minimo', 'aplica', p_codigo.aplica,
+                              'minimo', p_codigo.minimo, 'falta', p_codigo.minimo - v_base);
+  end if;
+
+  return jsonb_build_object('aplica', p_codigo.aplica, 'base', v_base, 'descuento', least(
+    v_base,
+    case p_codigo.tipo when 'porcentaje' then round(v_base * p_codigo.valor / 100, 2)
                        else p_codigo.valor end
   ));
 end;
@@ -228,7 +249,7 @@ begin
 
   if v_texto <> '' then
     select c.* into v_codigo from public.codigos c where c.codigo = v_texto;
-    v_desc  := public.intensity_descuento(v_codigo, v_sub);
+    v_desc  := public.intensity_descuento(v_codigo, v_base->'items');
     v_monto := coalesce((v_desc->>'descuento')::numeric, 0);
   end if;
 
@@ -236,7 +257,8 @@ begin
     'ok', true, 'subtotal', v_sub, 'descuento', v_monto, 'total', v_sub - v_monto,
     'codigo', case when v_desc ? 'descuento' then v_codigo.codigo end,
     'codigo_motivo', v_desc->>'motivo',
-    'minimo', v_desc->'minimo', 'inicia', v_desc->'inicia'
+    'minimo', v_desc->'minimo', 'falta', v_desc->'falta', 'inicia', v_desc->'inicia',
+    'aplica', v_desc->>'aplica', 'base', v_desc->'base'
   );
 end;
 $$;
@@ -287,11 +309,11 @@ begin
     if v_texto <> '' then
       -- Candado sobre el código: dos personas no pueden tomar el último canje.
       select c.* into v_codigo from public.codigos c where c.codigo = v_texto for update;
-      v_desc := public.intensity_descuento(v_codigo, v_sub);
+      v_desc := public.intensity_descuento(v_codigo, v_base->'items');
       if v_desc ? 'motivo' then
         return jsonb_build_object('ok', false, 'motivo', 'codigo',
-          'codigo_motivo', v_desc->>'motivo', 'minimo', v_desc->'minimo', 'inicia', v_desc->'inicia',
-          'subtotal', v_sub, 'descuento', 0, 'total', v_sub);
+          'codigo_motivo', v_desc->>'motivo', 'minimo', v_desc->'minimo', 'falta', v_desc->'falta',
+          'inicia', v_desc->'inicia', 'aplica', v_desc->>'aplica', 'subtotal', v_sub, 'descuento', 0, 'total', v_sub);
       end if;
       v_monto := (v_desc->>'descuento')::numeric;
     end if;
@@ -402,7 +424,8 @@ select c.id, c.codigo, c.influencer, c.tipo, c.valor, c.limite, c.inicia, c.term
        count(p.id) filter (where p.estado = 'confirmado')                           as confirmados,
        count(p.id) filter (where p.estado = 'pendiente' and p.vence > now())        as apartados,
        coalesce(sum(p.total) filter (where p.estado = 'confirmado'), 0)             as vendido,
-       coalesce(sum(p.descuento) filter (where p.estado = 'confirmado'), 0)         as descontado
+       coalesce(sum(p.descuento) filter (where p.estado = 'confirmado'), 0)         as descontado,
+       c.aplica
 from public.codigos c
 left join public.pedidos p on p.codigo_id = c.id
 group by c.id;
@@ -437,7 +460,7 @@ revoke all on function
   public.es_admin_intensity(),
   public.intensity_canjes(bigint),
   public.intensity_renglones(jsonb),
-  public.intensity_descuento(public.codigos, numeric),
+  public.intensity_descuento(public.codigos, jsonb),
   public.cotizar(jsonb, text),
   public.crear_pedido(jsonb, text, text, uuid),
   public.confirmar_pedido(bigint, boolean),

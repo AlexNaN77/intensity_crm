@@ -33,6 +33,11 @@ window.IntensityCodigos = (function () {
   });
   const usados = c => Number(c.confirmados) + Number(c.apartados);
   const vencido = p => p.estado === 'pendiente' && Date.parse(p.vence) <= Date.now();
+  const APLICA = {
+    todas: ['', 'El descuento cuenta en todo el carrito, también en prendas ya rebajadas.'],
+    sin_rebaja: ['Solo prendas sin rebaja', 'Las prendas con precio anterior tachado se cobran igual, sin descuento extra.'],
+    con_rebaja: ['Solo prendas rebajadas', 'Solo descuenta en prendas con precio anterior tachado.']
+  };
   const descuento = c => c.tipo === 'porcentaje' ? `${Number(c.valor)}%` : pesos(c.valor);
 
   function estado(c) {
@@ -45,6 +50,7 @@ window.IntensityCodigos = (function () {
 
   function condiciones(c) {
     const list = [];
+    if (APLICA[c.aplica]?.[0]) list.push(APLICA[c.aplica][0]);
     if (c.minimo) list.push(`Desde ${pesos(c.minimo)}`);
     if (c.inicia && hoy() >= c.inicia) list.push(`Desde el ${dia(c.inicia)}`);
     list.push(c.termina ? `Hasta el ${dia(c.termina)}` : 'Sin fecha límite');
@@ -239,6 +245,7 @@ window.IntensityCodigos = (function () {
     $('cd-valor-label').textContent = percent ? 'Porcentaje *' : 'Pesos *';
     $('cd-valor').max = percent ? 100 : 100000;
     $('cd-valor').placeholder = percent ? '10' : '100';
+    $('cd-aplica-help').textContent = APLICA[$('cd-aplica').value][1];
   }
 
   function openModal(c = null) {
@@ -251,7 +258,7 @@ window.IntensityCodigos = (function () {
     $('cd-codigo-help').textContent = locked
       ? 'Ya tiene pedidos, por eso no se puede cambiar.' : 'Letras, números, guion o guion bajo. Por ejemplo, MARIA10.';
     if (c) {
-      for (const key of ['codigo', 'influencer', 'tipo', 'limite', 'inicia', 'termina']) $('cd-' + key).value = c[key] ?? '';
+      for (const key of ['codigo', 'influencer', 'tipo', 'aplica', 'limite', 'inicia', 'termina']) $('cd-' + key).value = c[key] ?? '';
       $('cd-valor').value = Number(c.valor);
       $('cd-minimo').value = c.minimo ? Number(c.minimo) : '';
       $('cd-activo').value = String(c.activo);
@@ -271,6 +278,7 @@ window.IntensityCodigos = (function () {
       influencer: value('influencer'),
       tipo: value('tipo'),
       valor: Number(value('valor')),
+      aplica: value('aplica'),
       limite: value('limite') ? Number(value('limite')) : null,
       inicia: value('inicia') || null,
       termina: value('termina') || null,
@@ -313,6 +321,7 @@ window.IntensityCodigos = (function () {
   $('cd-reload').addEventListener('click', refresh);
   $('cd-form').addEventListener('submit', saveCode);
   $('cd-tipo').addEventListener('change', syncForm);
+  $('cd-aplica').addEventListener('change', syncForm);
   document.querySelectorAll('#cd-modal [data-close]').forEach(b => b.addEventListener('click', closeModal));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('cd-modal').classList.contains('open')) closeModal();

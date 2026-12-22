@@ -9,7 +9,7 @@ drop function if exists public.crear_pedido(jsonb, text, text, uuid);
 drop function if exists public.cotizar(jsonb, text);
 do $$ begin
   if to_regclass('public.codigos') is not null then
-    drop function if exists public.intensity_descuento(public.codigos, numeric);
+    drop function if exists public.intensity_descuento(public.codigos, jsonb);
   end if;
 end $$;
 drop function if exists public.intensity_renglones(jsonb);
