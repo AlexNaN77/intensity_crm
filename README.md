@@ -5,9 +5,9 @@
 - **Pestaña nueva «Códigos»** (`js/codigos.js`, `css/codigos.css`): crear, editar, pausar y borrar códigos, copiar el código o el enlace `https://intensitywear.store/?codigo=CODIGO`, y ver canjes, ventas confirmadas y total vendido. Un código con pedidos ya no se borra, solo se pausa. «Aplica en» decide si el descuento cuenta en todas las prendas, solo en las que no tienen rebaja o solo en las rebajadas (las que tienen precio anterior mayor al actual). La compra mínima se mide sobre esas mismas prendas.
 - **Pedidos de la tienda** en la misma pestaña, con «Confirmar» y «Cancelar». Un pedido sin confirmar aparta su canje 48 horas.
 - **Confirmar un pedido no registra la venta ni mueve inventario.** Las ventas siguen en `intensity_crm_v1`, sin cambios ni migración.
-- **Base de datos** (`sql/`): `01-codigos.sql` ya está instalado en Supabase y se puede correr varias veces. `99-deshacer.sql` quita todo, incluidos códigos y pedidos. `propuesta-ocultar-costo.sql` es una propuesta, **no está aplicada**.
+- **Base de datos** (`sql/`): `01-codigos.sql` ya está instalado en Supabase y se puede correr varias veces. `99-deshacer.sql` quita todo, incluidos códigos y pedidos. `02-permisos.sql` también está instalado: solo la cuenta de Alejandro edita productos, drops, tipos, configuración y fotos. Se revierte con `02-permisos-deshacer.sql`. Si algún día entra otra persona al CRM, su cuenta se agrega en `es_admin_intensity()`. `propuesta-ocultar-costo.sql` es una propuesta, **no está aplicada**.
 - Solo administra la cuenta indicada en `es_admin_intensity()`. Los visitantes solo pueden ejecutar `cotizar` y `crear_pedido`, que toman los precios de la base y nunca del navegador.
-- **Verificado con datos de prueba en un Postgres local:** 101 pruebas de SQL, 30 de la tienda y 35 del CRM en 375, 768 y 1440 px. No se probó con la sesión real de Alejandro.
+- **Verificado con datos de prueba en un Postgres local:** 137 pruebas de SQL, 36 de la tienda y 35 del CRM en 375, 768 y 1440 px. No se probó con la sesión real de Alejandro.
 - **CRM sin publicar:** está en una rama hasta que se revise.
 
 ## Corrección actual · artworks sin recortes
