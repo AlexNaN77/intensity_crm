@@ -2211,6 +2211,7 @@ body.order-touch-dragging .drop-order-list{
 <link rel="stylesheet" href="css/sales-workshop.css">
 <link rel="stylesheet" href="css/studio-indicators.css">
 <link rel="stylesheet" href="css/studio-goals.css">
+<link rel="stylesheet" href="css/codigos.css">
 </head>
 <body>
 
@@ -2288,13 +2289,17 @@ body.order-touch-dragging .drop-order-list{
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 9h8m-8 4h5"/></svg>
       <span class="cn-index" aria-hidden="true">05<span>/</span></span><span class="cn-label">Pedidos</span><span class="count-pill" id="c-ct">0</span>
     </button>
+    <button type="button" class="tab-btn" id="tab-codigos" data-tab="codigos" role="tab" aria-selected="false" aria-controls="panel-codigos" tabindex="-1">
+      <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M9 6v2m0 3v2m0 3v2m4-3 4-6"/></svg>
+      <span class="cn-index" aria-hidden="true">06<span>/</span></span><span class="cn-label">Códigos</span><span class="count-pill" id="c-cod">0</span>
+    </button>
     <button type="button" class="tab-btn" id="tab-stats" data-tab="stats" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16M6 15v-4m6 4V7m6 8V3"/></svg>
-      <span class="cn-index" aria-hidden="true">06<span>/</span></span><span class="cn-label">Stats</span>
+      <span class="cn-index" aria-hidden="true">07<span>/</span></span><span class="cn-label">Stats</span>
     </button>
     <button type="button" class="tab-btn" id="tab-datos" data-tab="datos" role="tab" aria-selected="false" aria-controls="panel-datos" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v7m0 4v7M12 3v12m0 4v2m7-18v2m0 4v12"/><path d="M2 10h6v4H2zm7 5h6v4H9zm7-10h6v4h-6z"/></svg>
-      <span class="cn-index" aria-hidden="true">07<span>/</span></span><span class="cn-label">Datos</span>
+      <span class="cn-index" aria-hidden="true">08<span>/</span></span><span class="cn-label">Datos</span>
     </button>
   </div>
 </nav>
@@ -2808,6 +2813,34 @@ body.order-touch-dragging .drop-order-list{
       </div>
       <div class="list" id="ct-list"></div>
       <div class="empty" id="ct-empty"><span class="material-icons">chat</span><p>Sin contactos. <em>Agrega uno cuando alguien te escriba.</em></p></div>
+    </div>
+  </div>
+
+  <!-- CÓDIGOS · js/codigos.js, css/codigos.css, sql/01-codigos.sql -->
+  <div class="tab-panel" id="panel-codigos">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="material-icons">confirmation_number</span> Códigos / <em>influencers</em></div>
+        <button type="button" class="btn btn-primary" id="cd-new"><span class="material-icons">add</span> Nuevo código</button>
+      </div>
+      <div class="cd-error" id="cd-error" role="alert" hidden><span id="cd-error-text"></span><button type="button" class="btn btn-ghost" id="cd-retry">Reintentar</button></div>
+      <div class="cd-list" id="cd-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="material-icons">local_mall</span> Pedidos / <em>de la tienda</em></div>
+        <button type="button" class="btn btn-ghost" id="cd-reload"><span class="material-icons">refresh</span> Actualizar</button>
+      </div>
+      <p class="cd-note"><span class="material-icons" aria-hidden="true">info</span><span><strong>Confirmar aquí no registra la venta ni mueve el inventario.</strong> Cuando te paguen, vende la prenda en Drops como siempre.</span></p>
+      <div class="filters-bar" role="group" aria-label="Filtrar pedidos de la tienda">
+        <button type="button" class="filter-chip active" data-pf="pendiente">Por confirmar <b>0</b></button>
+        <button type="button" class="filter-chip" data-pf="vencido">Más de 48 h <b>0</b></button>
+        <button type="button" class="filter-chip" data-pf="confirmado">Confirmados <b>0</b></button>
+        <button type="button" class="filter-chip" data-pf="cancelado">Cancelados <b>0</b></button>
+        <button type="button" class="filter-chip" data-pf="todos">Todos <b>0</b></button>
+      </div>
+      <div class="cd-orders" id="cd-orders"></div>
+      <p class="help-text" id="cd-limit" hidden>Se muestran los últimos 200 pedidos.</p>
     </div>
   </div>
 
@@ -3659,6 +3692,31 @@ body.order-touch-dragging .drop-order-list{
 </div>
 
 <!-- MODAL CONTACT -->
+<div class="modal-bg" id="cd-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cd-modal-title">
+    <div class="modal-title"><span id="cd-modal-title">Nuevo <em>código</em></span><button type="button" class="modal-close" data-close aria-label="Cerrar">✕</button></div>
+    <form class="modal-form" id="cd-form" novalidate>
+      <div class="form-group"><label for="cd-codigo">Código *</label><input class="inp" id="cd-codigo" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MARIA10" aria-describedby="cd-codigo-help"><p class="help-text" id="cd-codigo-help"></p></div>
+      <div class="form-group"><label for="cd-influencer">Influencer *</label><input class="inp" id="cd-influencer" maxlength="80" autocomplete="off" placeholder="María López"></div>
+      <div class="modal-form-row">
+        <div class="form-group"><label for="cd-tipo">Descuento en</label><select class="inp" id="cd-tipo"><option value="porcentaje">Porcentaje</option><option value="fijo">Pesos</option></select></div>
+        <div class="form-group"><label for="cd-valor" id="cd-valor-label">Porcentaje *</label><input class="inp" id="cd-valor" type="number" inputmode="decimal" min="1" step="any"></div>
+      </div>
+      <div class="modal-form-row">
+        <div class="form-group"><label for="cd-limite">Límite de canjes</label><input class="inp" id="cd-limite" type="number" inputmode="numeric" min="1" step="1" placeholder="Sin límite"></div>
+        <div class="form-group"><label for="cd-minimo">Compra mínima</label><input class="inp" id="cd-minimo" type="number" inputmode="decimal" min="0" step="any" placeholder="Sin mínimo"></div>
+      </div>
+      <div class="modal-form-row">
+        <div class="form-group"><label for="cd-inicia">Empieza</label><input class="inp" id="cd-inicia" type="date"></div>
+        <div class="form-group"><label for="cd-termina">Último día</label><input class="inp" id="cd-termina" type="date"></div>
+      </div>
+      <div class="form-group"><label for="cd-activo">Estado</label><select class="inp" id="cd-activo"><option value="true">Activo</option><option value="false">Pausado</option></select></div>
+      <p id="cd-form-error" role="alert" hidden></p>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-primary" id="cd-save">Guardar</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="modal-bg" id="contact-modal">
   <div class="modal">
     <div class="modal-title"><span id="contact-modal-title">Nuevo <em>contacto</em></span><button class="modal-close" onclick="closeContactModal()">✕</button></div>
@@ -4128,6 +4186,10 @@ function switchTab(tab){
 
   if(tab==='hoy'){
     renderHoy();
+  }
+
+  if(tab==='codigos'){
+    IntensityCodigos.refresh();
   }
 
   if(tab==='datos'){
@@ -7693,6 +7755,7 @@ async function startApp(){
     renderAll();
 
     toast('cloud_done','Conectado a la nube');
+    IntensityCodigos.refresh();
   }catch(error){
     appStarted=false;
 
@@ -7777,5 +7840,6 @@ document.addEventListener('click',event=>{
 });
 
 </script>
+<script src="js/codigos.js"></script>
 </body>
 </html>

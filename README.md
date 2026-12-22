@@ -1,5 +1,15 @@
 # Intensity CRM
 
+## Códigos de influencers y pedidos de la tienda · 22 de diciembre de 2026
+
+- **Pestaña nueva «Códigos»** (`js/codigos.js`, `css/codigos.css`): crear, editar, pausar y borrar códigos, copiar el código o el enlace `https://intensitywear.store/?codigo=CODIGO`, y ver canjes, ventas confirmadas y total vendido. Un código con pedidos ya no se borra, solo se pausa.
+- **Pedidos de la tienda** en la misma pestaña, con «Confirmar» y «Cancelar». Un pedido sin confirmar aparta su canje 48 horas.
+- **Confirmar un pedido no registra la venta ni mueve inventario.** Las ventas siguen en `intensity_crm_v1`, sin cambios ni migración.
+- **Base de datos** (`sql/`): `01-codigos.sql` ya está instalado en Supabase y se puede correr varias veces. `99-deshacer.sql` quita todo, incluidos códigos y pedidos. `propuesta-ocultar-costo.sql` es una propuesta, **no está aplicada**.
+- Solo administra la cuenta indicada en `es_admin_intensity()`. Los visitantes solo pueden ejecutar `cotizar` y `crear_pedido`, que toman los precios de la base y nunca del navegador.
+- **Verificado con datos de prueba en un Postgres local:** 81 pruebas de SQL, 30 de la tienda y 31 del CRM en 375, 768 y 1440 px. No se probó con la sesión real de Alejandro.
+- **CRM sin publicar:** está en una rama hasta que se revise.
+
 ## Corrección actual · artworks sin recortes
 
 - Corregido el recorte real señalado por el usuario en móvil: la regla heredada `.bs-card .bs-art { translate: 0 -50%; }` seguía activa aunque el nuevo CSS anulase `transform`. Se anula `translate` solo en los artworks de las cinco tarjetas Studio.
