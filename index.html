@@ -1061,6 +1061,45 @@ select.inp{cursor:pointer;appearance:none;background-image:url("data:image/svg+x
   z-index:2;
 }
 
+/* Copiar el enlace de la prenda en la tienda. */
+.inv-enlace{
+  position:absolute;
+  right:0;
+  bottom:0;
+  z-index:2;
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  background:none;
+  color:#fff;
+  cursor:pointer;
+}
+
+.inv-enlace .material-icons{
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:50%;
+  background:rgba(8,8,8,.72);
+  font-size:1.15rem;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+
+.inv-enlace:hover .material-icons,
+.inv-enlace:focus-visible .material-icons{
+  background:var(--red);
+  border-color:var(--red);
+}
+
+.inv-enlace:active .material-icons{
+  transform:scale(.92);
+}
+
 /* Estado sobre la foto: ticket sesgado con sombra dura. El fondo
    sólido oscuro garantiza lectura sobre cualquier foto; el color
    (verde/amarillo/rojo/gris) llega de las clases .t-* de siempre. */
@@ -2213,6 +2252,8 @@ body.order-touch-dragging .drop-order-list{
 <link rel="stylesheet" href="css/studio-goals.css">
 <link rel="stylesheet" href="css/codigos.css">
 <link rel="stylesheet" href="css/outfits.css">
+<link rel="stylesheet" href="css/avisos.css">
+<link rel="stylesheet" href="css/visitas.css">
 </head>
 <body>
 
@@ -2298,13 +2339,21 @@ body.order-touch-dragging .drop-order-list{
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20M8 4v3m8-3v3"/><path d="m8 7-5 3 1.8 4L7 13v8h10v-8l2.2 1L21 10l-5-3c-1 2.2-7 2.2-8 0Z"/></svg>
       <span class="cn-index" aria-hidden="true">07<span>/</span></span><span class="cn-label">Outfits</span><span class="count-pill" id="c-out" title="Publicados">0</span>
     </button>
+    <button type="button" class="tab-btn" id="tab-avisos" data-tab="avisos" role="tab" aria-selected="false" aria-controls="panel-avisos" tabindex="-1">
+      <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v2m0 0a6 6 0 0 0-6 6c0 4-1.500 5.500-2.500 7h17c-1-1.5-2.500-3-2.500-7a6 6 0 0 0-6-6Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="cn-index" aria-hidden="true">08<span>/</span></span><span class="cn-label">Avisos</span><span class="count-pill" id="c-av" title="Por avisar">0</span>
+    </button>
+    <button type="button" class="tab-btn" id="tab-visitas" data-tab="visitas" role="tab" aria-selected="false" aria-controls="panel-visitas" tabindex="-1">
+      <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="cn-index" aria-hidden="true">09<span>/</span></span><span class="cn-label">Visitas</span>
+    </button>
     <button type="button" class="tab-btn" id="tab-stats" data-tab="stats" role="tab" aria-selected="false" aria-controls="panel-stats" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16M6 15v-4m6 4V7m6 8V3"/></svg>
-      <span class="cn-index" aria-hidden="true">08<span>/</span></span><span class="cn-label">Stats</span>
+      <span class="cn-index" aria-hidden="true">10<span>/</span></span><span class="cn-label">Stats</span>
     </button>
     <button type="button" class="tab-btn" id="tab-datos" data-tab="datos" role="tab" aria-selected="false" aria-controls="panel-datos" tabindex="-1">
       <svg class="cn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v7m0 4v7M12 3v12m0 4v2m7-18v2m0 4v12"/><path d="M2 10h6v4H2zm7 5h6v4H9zm7-10h6v4h-6z"/></svg>
-      <span class="cn-index" aria-hidden="true">09<span>/</span></span><span class="cn-label">Datos</span>
+      <span class="cn-index" aria-hidden="true">11<span>/</span></span><span class="cn-label">Datos</span>
     </button>
   </div>
 </nav>
@@ -2867,6 +2916,71 @@ body.order-touch-dragging .drop-order-list{
       </div>
       <p class="help-text">Juntan prendas que combinan y de las que te quedan más piezas. Toca una para abrirla en el taller.</p>
       <div class="of-ideas" id="of-ideas"></div>
+    </div>
+  </div>
+
+  <!-- AVISOS -->
+  <div class="tab-panel" id="panel-avisos">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="material-icons">notifications_active</span> Avisos / <em>quién espera su talla</em></div>
+        <button type="button" class="btn btn-ghost" id="av-reload"><span class="material-icons">refresh</span> Actualizar</button>
+      </div>
+      <div class="cd-error" id="av-error" role="alert" hidden><span id="av-error-text"></span><button type="button" class="btn btn-ghost" id="av-retry">Reintentar</button></div>
+      <p class="of-lectura" id="av-lectura" hidden></p>
+      <div id="av-llego"></div>
+    </div>
+    <div class="card" id="av-espera-card" hidden>
+      <div class="card-title"><span class="material-icons">inventory</span> Lo que te piden / <em>y no tienes</em></div>
+      <p class="help-text" style="margin-top:8px">El número es cuánta gente espera esa talla. En cuanto captures piezas en Drops, esas personas suben a la lista de arriba.</p>
+      <div class="av-grid" id="av-espera"></div>
+    </div>
+  </div>
+
+  <!-- VISITAS -->
+  <div class="tab-panel" id="panel-visitas">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="material-icons">visibility</span> Visitas / <em>tu tienda</em></div>
+      </div>
+      <div class="cd-error" id="vi-error" role="alert" hidden><span id="vi-error-text"></span><button type="button" class="btn btn-ghost" id="vi-retry">Reintentar</button></div>
+      <p class="of-lectura" id="vi-lectura"></p>
+    </div>
+    <div id="vi-cuerpo" hidden>
+      <div class="card">
+        <div class="vi-cabeza">
+          <p class="vi-total"><strong id="vi-total">0</strong><span id="vi-total-de"></span></p>
+          <div class="vi-chips" role="group" aria-label="Periodo">
+            <button type="button" class="filter-chip" data-vi-dias="7">7 días</button><button type="button" class="filter-chip active" data-vi-dias="30">30 días</button><button type="button" class="filter-chip" data-vi-dias="90">90 días</button>
+          </div>
+        </div>
+        <div class="vi-dias" id="vi-dias"></div>
+        <details class="vi-tabla"><summary>Ver los números de cada día</summary><div id="vi-tabla"></div></details>
+      </div>
+      <div class="vi-dos">
+        <div class="card">
+          <div class="card-title"><span class="material-icons">filter_alt</span> Hasta dónde <em>llegan</em></div>
+          <ol class="vi-lista" id="vi-embudo"></ol>
+          <p class="vi-nota" id="vi-embudo-nota"></p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="material-icons">share</span> De dónde <em>vienen</em></div>
+          <ol class="vi-lista" id="vi-llegan"></ol>
+          <p class="vi-nota" id="vi-equipo"></p>
+        </div>
+      </div>
+      <div class="vi-dos">
+        <div class="card">
+          <div class="card-title"><span class="material-icons">local_fire_department</span> Lo más <em>visto</em></div>
+          <ol class="vi-lista" id="vi-prendas"></ol>
+          <button type="button" id="vi-mas" hidden></button>
+        </div>
+        <div class="card" id="vi-tallas-card">
+          <div class="card-title"><span class="material-icons">straighten</span> Las tallas que <em>ponen</em></div>
+          <ol class="vi-lista" id="vi-tallas"></ol>
+        </div>
+      </div>
+      <p class="vi-pie">Cada persona cuenta una vez al día y no se guarda quién es. Si no quieres que cuenten tus visitas, <a href="https://intensitywear.store/?sincontar=1" target="_blank" rel="noopener">abre la tienda con este enlace</a> una vez en tu celular.</p>
     </div>
   </div>
 
@@ -4268,6 +4382,14 @@ function switchTab(tab){
     IntensityOutfits.refresh();
   }
 
+  if(tab==='avisos'){
+    IntensityAvisos.refresh();
+  }
+
+  if(tab==='visitas'){
+    IntensityVisitas.refresh();
+  }
+
   if(tab==='datos'){
     updateStorage();
   }
@@ -4279,7 +4401,7 @@ function switchTab(tab){
 
 document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 
-/* …/intensity_crm/#codigos y #outfits abren directo esa pestaña. Sin sesión, se abre al entrar. */
+/* …/intensity_crm/#codigos, #outfits, #avisos y #visitas abren directo esa pestaña. Sin sesión, se abre al entrar. */
 function openTabFromHash(){
   const tab=location.hash.slice(1);
   if(appStarted&&document.getElementById('panel-'+tab)) switchTab(tab);
@@ -6336,6 +6458,23 @@ function renderInventory(){
           <div class="corner-r">
             <span class="inv-position-badge"><span>N.º ${serial}</span></span>
           </div>
+
+          ${
+            item.status==='available'&&item.dbId
+              ? `
+                <button
+                  type="button"
+                  class="inv-enlace"
+                  data-id="${esc(item.dbId)}"
+                  onclick="event.stopPropagation();copyItemLink(this.dataset.id)"
+                  aria-label="Copiar el enlace de ${esc(pieceName(item))}"
+                  title="Copiar enlace"
+                >
+                  <span class="material-icons" aria-hidden="true">link</span>
+                </button>
+              `
+              : ''
+          }
         </div>
 
         <div class="inv-body">
@@ -6442,6 +6581,18 @@ function renderInventory(){
       </article>
     `;
   }).join('');
+}
+
+/* Cada prenda publicada tiene su propia página en la tienda. */
+async function copyItemLink(dbId){
+  const link=`https://intensitywear.store/prenda/${encodeURIComponent(dbId)}/`;
+
+  try{
+    await navigator.clipboard.writeText(link);
+    toast('check_circle','Enlace copiado, ya puedes mandarlo.');
+  }catch{
+    window.prompt('Copia el enlace:',link);
+  }
 }
 
 function viewPhoto(id){
@@ -7839,6 +7990,7 @@ async function startApp(){
 
     toast('cloud_done','Conectado a la nube');
     IntensityCodigos.refresh();
+    IntensityAvisos.refresh();
     openTabFromHash();
   }catch(error){
     appStarted=false;
@@ -7925,6 +8077,9 @@ document.addEventListener('click',event=>{
 
 </script>
 <script src="js/codigos.js"></script>
+<script src="js/recortes.js"></script>
 <script src="js/outfits.js"></script>
+<script src="js/avisos.js"></script>
+<script src="js/visitas.js"></script>
 </body>
 </html>

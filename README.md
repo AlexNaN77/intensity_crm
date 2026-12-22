@@ -1,5 +1,15 @@
 # Intensity CRM
 
+## Avisos y Visitas · 22 de diciembre de 2026
+
+- **Pestaña nueva «Avisos»** (`js/avisos.js`, `css/avisos.css`). Cuando una talla está agotada, la tienda ofrece «Avísame». Aquí se ve quién espera cada talla y cuáles piden más. Al capturar piezas en Drops, esas personas suben a la primera lista con su mensaje de WhatsApp ya escrito.
+- **Pestaña nueva «Visitas»** (`js/visitas.js`, `css/visitas.css`). Cuánta gente entra por día, hasta dónde llega (prenda, carrito, pedido), de dónde viene y qué prendas ve más.
+- **Privacidad:** no se usan cookies de terceros ni se guarda la dirección IP. Cada persona cuenta una vez al día con un número al azar. El teléfono de «Avísame» se borra solo 30 días después de avisar, o al año si nunca llegó la talla.
+- **Copiar enlace:** cada prenda en Drops tiene un botón que copia su página, `https://intensitywear.store/prenda/NÚMERO/`.
+- **Enlaces directos:** `/intensity_crm/#avisos` y `/intensity_crm/#visitas`.
+- **Datos:** `sql/04-avisos-visitas.sql`. Solo agrega tres tablas y tres funciones; no cambia productos, códigos, pedidos ni outfits, y se puede correr varias veces. Mientras no esté instalado, las dos pestañas lo dicen y la tienda no enseña «Avísame». `sql/04-avisos-visitas-deshacer.sql` lo quita.
+- `js/recortes.js` carga una sola vez las siluetas de la tienda para Outfits, Avisos y Visitas.
+
 ## Outfits para compartir · 22 de diciembre de 2026
 
 - **Pestaña nueva «Outfits»** (`js/outfits.js`, `css/outfits.css`). Se cuelgan las prendas en el taller, se les pone nombre y sale el enlace `https://intensitywear.store/fit/ENLACE`. Quien lo abre ve el outfit colgado en 3D, lo guarda, le cambia prendas o lo agrega a su carrito.

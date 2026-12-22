@@ -1,0 +1,54 @@
+/* INTENSITY · visitas. Un solo color para los datos; el embudo baja de tono en cada paso. */
+#panel-visitas { --dato: #e02315; }
+#panel-visitas [hidden] { display: none !important; }
+#panel-visitas .filter-chip { min-height: 40px; }
+#panel-visitas :is(.btn, .filter-chip, .vi-barras, #vi-mas, summary, a):focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+#vi-cuerpo { display: grid; gap: 16px; transition: opacity .2s; } #vi-cuerpo.espera { opacity: .45; }
+.vi-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.vi-total strong { display: block; font: 400 clamp(3.4rem, 13vw, 5.2rem)/.95 'Anton', sans-serif; }
+.vi-total span { display: block; margin-top: 9px; color: var(--text-soft); font-size: .88rem; }
+.vi-chips { display: flex; gap: 7px; }
+
+/* barras por día */
+.vi-dias { position: relative; margin: 34px 0 6px; padding-left: 38px; }
+.vi-eje { position: absolute; inset: 0 0 26px 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--text-soft); font-size: .72rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+.vi-eje span { position: relative; height: 0; line-height: 0; }
+.vi-eje span::after { content: ''; position: absolute; left: 38px; right: 0; top: 0; height: 1px; background: var(--border); }
+.vi-barras { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 216px; padding-bottom: 26px; list-style: none; touch-action: pan-y; cursor: default; border-radius: 4px; }
+.vi-barras li { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.vi-barras i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--dato); transform-origin: 50% 100%; animation: vi-crece .5s cubic-bezier(.16,1,.3,1) backwards; }
+.vi-barras.densa { gap: 1px; } .vi-barras.densa i { border-radius: 2px 2px 0 0; }
+.vi-barras .hoy i { background: var(--cream); }
+.vi-barras .es i { background: #ff5a48; } .vi-barras .hoy.es i { background: #fff; }
+.vi-barras li > span { position: absolute; top: 100%; right: 50%; translate: 50% 0; margin-top: 8px; color: var(--text-soft); font-size: .72rem; white-space: nowrap; }
+.vi-barras li:last-child > span { right: 0; translate: 0 0; color: var(--cream); }
+@keyframes vi-crece { from { transform: scaleY(0); } }
+.vi-globo { position: absolute; z-index: 2; left: 0; top: -28px; width: max-content; padding: 8px 12px; border-radius: 8px; background: var(--cream); color: #14110f; font-size: .8rem; line-height: 1.3; pointer-events: none; }
+.vi-globo b { display: block; font-size: .92rem; }
+
+/* barras acostadas */
+.vi-lista { list-style: none; display: grid; gap: 15px; margin-top: 18px; }
+.vi-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: .9rem; }
+.vi-fila span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vi-fila b { flex: none; font: 400 1.15rem/1 'Anton', sans-serif; font-variant-numeric: tabular-nums; }
+.vi-riel { height: 10px; margin-top: 7px; border-radius: 0 4px 4px 0; background: var(--surface3); }
+.vi-riel i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--dato); transform-origin: 0 50%; animation: vi-corre .55s cubic-bezier(.16,1,.3,1) backwards; }
+@keyframes vi-corre { from { transform: scaleX(0); } }
+.vi-lista small { display: block; margin-top: 6px; color: var(--text-soft); font-size: .78rem; }
+.vi-lista .t0 { background: #f4b5a8; } .vi-lista .t1 { background: #ee8571; } .vi-lista .t2 { background: #e8553f; } .vi-lista .t3 { background: #c81f12; }
+.vi-nota { margin-top: 18px; font: italic 400 1.05rem/1.45 'Fraunces', serif; color: var(--text-soft); }
+.vi-nota:empty { display: none; }
+.vi-prenda { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; }
+.vi-prenda img { width: 54px; height: 62px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)); }
+.vi-prenda em { margin-left: 6px; padding: 3px 8px; border: 1px solid rgba(245,197,24,.5); border-radius: 99px; color: var(--yellow); font-style: normal; font-size: .72rem; white-space: nowrap; }
+.vi-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+#vi-cuerpo .card { margin: 0; }
+#vi-mas { min-height: 44px; margin-top: 10px; font-size: .84rem; text-decoration: underline; text-underline-offset: 4px; color: var(--text-soft); }
+#vi-mas:hover { color: var(--cream); }
+.vi-tabla { margin-top: 6px; color: var(--text-soft); font-size: .82rem; }
+.vi-tabla summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.vi-tabla table { width: 100%; max-width: 460px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vi-tabla :is(th, td) { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 400; } .vi-tabla :is(td, thead th:last-child) { text-align: right; color: var(--cream); }
+.vi-pie { color: var(--text-soft); font-size: .82rem; line-height: 1.6; } .vi-pie a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .vi-dos { grid-template-columns: 1fr; } .vi-barras { height: 188px; } }
+@media (prefers-reduced-motion: reduce) { .vi-barras i, .vi-riel i { animation: none; } }

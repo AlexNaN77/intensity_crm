@@ -3,7 +3,7 @@
  * Todo vive en Supabase (sql/03-outfits.sql). No lee ni escribe intensity_crm_v1.
  * El perchero 3D es el de la tienda (js/perchero-3d.js) y baja hasta que se abre el taller.
  * Los recortes de las prendas se piden a intensitywear.store: siempre son los últimos.
- * Usa de index.html: sb, esc, toast, confirmDo.
+ * Usa de index.html: sb, esc, toast, confirmDo; y js/recortes.js.
  */
 window.IntensityOutfits = (function () {
   'use strict';
@@ -39,14 +39,9 @@ window.IntensityOutfits = (function () {
   }
 
   /* ---------- prendas: las mismas que se ven en la tienda ---------- */
-  let recortes = {}, pideRecortes = null;
+  let recortes = {};
   const fotos = new Map();
-  const bajaRecortes = () => pideRecortes ||= new Promise(ok => {
-    const s = Object.assign(document.createElement('script'), { src: `${TIENDA}/js/22-prendas-datos.js?d=${hoy()}` });
-    s.onload = () => { recortes = typeof PRENDAS_3D === 'undefined' ? {} : PRENDAS_3D; ok(); };
-    s.onerror = () => { pideRecortes = null; ok(); };       // sin recortes se usa la foto del catálogo
-    document.head.append(s);
-  });
+  const bajaRecortes = () => IntensityRecortes.baja().then(r => { recortes = r; });
   function foto(id) {
     if (!id) return null;
     if (fotos.has(id)) return fotos.get(id);
