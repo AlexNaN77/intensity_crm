@@ -7,7 +7,7 @@
 - **Privacidad:** no se usan cookies de terceros ni se guarda la dirección IP. Cada persona cuenta una vez al día con un número al azar. El teléfono de «Avísame» se borra solo 30 días después de avisar, o al año si nunca llegó la talla.
 - **Copiar enlace:** cada prenda en Drops tiene un botón que copia su página, `https://intensitywear.store/prenda/NÚMERO/`.
 - **Enlaces directos:** `/intensity_crm/#avisos` y `/intensity_crm/#visitas`.
-- **Datos:** `sql/04-avisos-visitas.sql`. Solo agrega tres tablas y tres funciones; no cambia productos, códigos, pedidos ni outfits, y se puede correr varias veces. Mientras no esté instalado, las dos pestañas lo dicen y la tienda no enseña «Avísame». `sql/04-avisos-visitas-deshacer.sql` lo quita.
+- **Datos:** `sql/04-avisos-visitas.sql`, ya instalado. Solo agrega tres tablas y tres funciones; no cambia productos, códigos, pedidos ni outfits, y se puede correr varias veces. Mientras no esté instalado, las dos pestañas lo dicen y la tienda no enseña «Avísame». `sql/04-avisos-visitas-deshacer.sql` lo quita.
 - `js/recortes.js` carga una sola vez las siluetas de la tienda para Outfits, Avisos y Visitas.
 
 ## Outfits para compartir · 22 de diciembre de 2026
